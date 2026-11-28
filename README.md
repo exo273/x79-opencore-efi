@@ -10,7 +10,7 @@ This branch is just an index: **each macOS version has its own branch** with the
 
 | Rama / Branch | macOS | Estado / Status |
 |---|---|---|
-| [**`sonoma`**](https://github.com/exo273/x79-opencore-efi/tree/sonoma) | 14.8.9 (Darwin 23) | ✅ Instalado, 16 hilos, USB, SSH, aceleración Metal 2 (OCLP) / Installed, 16 threads, USB, SSH, Metal 2 acceleration (OCLP) |
+| [**`sonoma`**](https://github.com/exo273/x79-opencore-efi/tree/sonoma) | 14.8.9 (Darwin 23) | ✅ Instalado, 16 hilos, USB, SSH, aceleración Metal 2 (OCLP), turbo del CPU (SSDT-PM) / Installed, 16 threads, USB, SSH, Metal 2 acceleration (OCLP), CPU turbo (SSDT-PM) |
 | `tahoe` | 26 (Darwin 25) | ⏳ En preparación / In progress |
 
 ## Hardware
