@@ -2,7 +2,7 @@
 
 [English](../en/05-next-steps.md) · [Índice](../../README.md)
 
-- [ ] **Aceleración de la RX 580.** OCLP (non-AVX2) no la habilita en Sonoma. Revisar: quitar `-amd_no_dgpu_accel`, WhateverGreen/`agdpmod`, que la tarjeta sea Polaris 2304 SP (miramwh: una 580 de 2048 SP flasheada no funciona), y el parche manual Polaris de miramwh (`manual.amd.polaris.patch.v8.py`, requiere KDK).
+- [ ] **Aceleración de la RX 580 en Sonoma:** quitar `-amd_no_dgpu_accel` tras instalar y no usar root patches de OCLP ([pasos](03-instalacion.md#quitar--amd_no_dgpu_accel-después-de-instalar)). Tarjeta confirmada como Polaris 2304 SP (36 CU). *En prueba.*
 - [ ] Probar `CpuTSCSync` (Yaming 1.5.3, la de esctech) en lugar de VoodooTSCSync.
 - [ ] Generar `SSDT-PM` para el E5-2650 v2 (gestión de energía/turbo).
 - [ ] Mapa USB completo (USBToolBox) y revisar audio/Ethernet.

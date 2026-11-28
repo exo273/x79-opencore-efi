@@ -15,7 +15,30 @@
 Se redujo la raíz ext4 de Linux a 130 GiB desde un live USB y se creó `p3` (`macOS`, tipo AF0A). En Utilidad de Discos **borra solo esa partición** como APFS; nunca el disco entero.
 
 ## Instalar
+Se instala **con** `-amd_no_dgpu_accel` en los boot-args (ya viene en la EFI).
+
 Recovery → Utilidad de Discos → instalar Sonoma en `macOS`. Reinicios: elegir `macOS Installer` en OpenCore hasta que desaparezca.
+
+## Quitar `-amd_no_dgpu_accel` después de instalar
+
+> [!IMPORTANT]
+> La EFI de este repo trae `-amd_no_dgpu_accel` **a propósito**: es la configuración para **instalar**. Con ella la RX 580 funciona sin aceleración (sin Metal, VRAM mínima). Una vez instalado macOS hay que quitarla.
+
+En Sonoma la RX 580 (Polaris) usa los drivers **nativos** de Apple (`AMDRadeonX4000`); no necesita root patches de OCLP, aunque la CPU no tenga AVX2.
+
+1. **Si aplicaste root patches de OCLP**, primero entra a macOS (todavía con el flag) y en OpenCore-Patcher usa **Post-Install Root Patch → Revert Root Patches**. Desactiva también el parcheo automático. Reinicia.
+2. En `config.plist` → `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > boot-args`, borra `-amd_no_dgpu_accel` y **deja `npci=0x3000`**.
+3. Arranca, y en el selector de OpenCore usa **Espacio → Reset NVRAM** una vez, para que no se reutilicen los boot-args viejos.
+4. Comprueba:
+   ```bash
+   system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
+   kextstat | grep -i AMDRadeonX4000
+   ```
+   Debe decir Metal 3 y 8 GB de VRAM.
+
+Si queda en negro o da panic: Reset NVRAM, vuelve a poner el flag y revisa los root patches.
+
+> En **Tahoe** es distinto: Apple quitó los drivers de Polaris y hace falta el parche manual de miramwh (`manual.amd.polaris.patch.v8.py`, solo macOS 26, requiere KDK).
 
 ## Post-instalación (desde el teléfono, por SSH)
 CachyOS y macOS no corren a la vez, así que el cliente SSH es el teléfono (Termius).

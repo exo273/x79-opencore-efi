@@ -64,7 +64,7 @@ ACPI patches: HPET `_CRS`→`XCRS`, TMR/PIC/RTC IRQ (the classic Dortania set), 
 | Arg | Why |
 |---|---|
 | `npci=0x3000` | Needed on X79 to get past PCI configuration |
-| `-amd_no_dgpu_accel` | No RX 580 acceleration (avoids driver panics before the Polaris patch) |
+| `-amd_no_dgpu_accel` | **Install only.** Disables RX 580 acceleration so the installer and first boot don't hang in the driver. **Remove it after installing** ([see](03-install.md#remove--amd_no_dgpu_accel-after-installing)) |
 | `-lilubetaall` | Kexts on undeclared macOS versions |
 | `ipc_control_port_options=0` | Root-patch compatibility |
 | `-v keepsyms=1 debug=0x100 msgbuf=1048576` | Debugging: no reboot on panic, readable symbols |

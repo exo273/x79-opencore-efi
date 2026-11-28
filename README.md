@@ -37,7 +37,9 @@
    *`Non-monotonic time` panic* → miramwh's non-monotonic kernel patches.
 3. **Cuelgue en `[ PCI configuration begin ]`** → ACPI de esctech (DSDT de stock con IDs de CPU secuenciales, SSDT-UNC) + **Above 4G Decoding y ReBAR desactivados** + `npci=0x3000`.
    *Hang at PCI configuration* → esctech's ACPI + **Above 4G & ReBAR off** + `npci=0x3000`.
-4. **Sin teclado/mouse** → mapa USB `USBPorts-esc.kext` para los controladores `EH01/EH02`.
+4. **Instalar con `-amd_no_dgpu_accel` y quitarlo después** (sin root patches de OCLP en Sonoma).
+   *Install with `-amd_no_dgpu_accel`, remove it afterwards* (no OCLP root patches on Sonoma).
+5. **Sin teclado/mouse** → mapa USB `USBPorts-esc.kext` para los controladores `EH01/EH02`.
    *No keyboard/mouse* → `USBPorts-esc.kext` USB map for `EH01/EH02`.
 
 ## Estructura / Layout
