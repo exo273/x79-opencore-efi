@@ -55,24 +55,23 @@ No ejecutes el `nonmonotomic.sh` original: los 6 parches ya vienen en la config 
 sudo "/Applications/Install macOS Tahoe.app/Contents/Resources/startosinstall" --agreetolicense --nointeraction
 ```
 
-En cada reinicio elige en OpenCore la entrada `macOS Installer` hasta que desaparezca. Con `-v` ves el progreso en pantalla.
+Mantén **todos los núcleos y Hyper-Threading activos en la BIOS** durante la actualización. En cada reinicio elige en OpenCore la entrada `macOS Installer` hasta que desaparezca. Con `-v` ves el progreso en pantalla.
 
 ## 4. Primer arranque de Tahoe y parche Polaris
 
-Como indica miramwh:
+La [guía de miramwh](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) instala Tahoe en la etapa 2 y, **después**, pide arrancarlo con un solo núcleo en BIOS para ejecutar `nonmonotomic.sh` por SSH. Nuestra EFI **ya incorpora los seis parches para Darwin 25.6.0**, comprobados contra el kernel de 25G342. Por eso probaremos el primer arranque **con los 16 hilos**, sin ejecutar ese script. Es una adaptación aún no probada en Tahoe: si aparece un panic `Non-monotonic time`, entonces prueba temporalmente un núcleo **desde la BIOS**, nunca `cpus=1`, y revisa el log de OpenCore antes de avanzar. Conserva `-amd_no_dgpu_accel` hasta terminar el parche Polaris.
 
-1. **BIOS: un solo núcleo** (en la BIOS, no con `cpus=1`). La config ya trae `-amd_no_dgpu_accel`.
-2. Por SSH desde el teléfono, comprueba la versión:
+1. Arranca Tahoe y, por SSH desde el teléfono, comprueba la versión:
    ```bash
    sw_vers; uname -r          # 26.7.3 / 25G342, Darwin 25.6.0
    ```
-3. Instala el KDK:
+2. Instala el KDK:
    ```bash
    hdiutil attach ~/Downloads/Kernel_Debug_Kit_26.7.3_build_25G342.dmg
    sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
    ls /Library/Developer/KDKs/      # KDK_26.7.3_25G342.kdk
    ```
-4. Parche Polaris (solo macOS 26; necesita el KDK de la misma versión, SIP relajado `03080000` y el volumen raíz sellado):
+3. Parche Polaris (solo macOS 26; necesita el KDK de la misma versión, SIP relajado `03080000` y el volumen raíz sellado):
    ```bash
    sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py --check   # no cambia nada
    sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py
@@ -86,7 +85,7 @@ Solo si el parche terminó con `RESULT: completed with no errors`:
 1. En `config.plist`:
    - **Boot-args:** borra `-amd_no_dgpu_accel`. **Deja `npci=0x3000` y `-amfipassbeta`.**
    - **`Kernel > Block`:** desactiva (`Enabled = false`) las 11 entradas `Tahoe install: exclude AMD stack…`. miramwh las marca como «temporalmente sin la pila AMD, hasta el parche Metal»: el parche instala `AMDRadeonX4000`, y si siguen activas OpenCore lo excluye.
-2. BIOS: vuelve a **todos los núcleos** y Hyper-Threading.
+2. BIOS: **mantén todos los núcleos y Hyper-Threading**. Si usaste un solo núcleo como contingencia, restáuralos antes de reiniciar.
 3. OpenCore: **Espacio → Reset NVRAM** una vez y arranca.
 4. Comprueba:
    ```bash

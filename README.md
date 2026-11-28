@@ -10,8 +10,8 @@
 ## Ruta / Route
 
 ```
-Sonoma 14.8.9 (rama sonoma)  ──►  startosinstall 26.7.3 (25G342)  ──►  1 núcleo + KDK + parche Polaris 26V2  ──►  16 hilos, Metal
-Sonoma 14.8.9 (sonoma branch) ──►  startosinstall 26.7.3 (25G342)  ──►  1 core + KDK + Polaris patch 26V2    ──►  16 threads, Metal
+Sonoma 14.8.9 (rama sonoma)  ──►  actualizar con todos los núcleos a 26.7.3 (25G342)  ──►  KDK + parche Polaris 26V2  ──►  quitar flag, Metal
+Sonoma 14.8.9 (sonoma branch) ──►  upgrade with all cores to 26.7.3 (25G342)           ──►  KDK + Polaris patch 26V2 ──►  drop flag, Metal
 ```
 
 ## Estado / Status
@@ -47,8 +47,8 @@ docs/scripts             nonmonotomic-tahoe.sh
 
 ## Créditos / Credits
 
-- **miramwh** — ruta a Tahoe, parches non-monotonic (Darwin 21–24 y Tahoe 25.6.0), IOPCIFamily, parches OCLP de Tahoe, bloqueo de la pila AMD durante la instalación y el parche Polaris `manual.amd.polaris.patch.26V2.py`: [**MacHackvery**](https://github.com/miramwhr-create/MacHackvery) ([guía de Tahoe](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26), [scripts](https://github.com/miramwhr-create/MacHackvery/releases/tag/EVERYONE)).
-  *Tahoe route, non-monotonic patches (Darwin 21–24 and Tahoe 25.6.0), IOPCIFamily, Tahoe OCLP patches, AMD-stack block during install and the Polaris patch.*
+- **miramwh** — ruta a Tahoe, parches non-monotonic (Darwin 21–24 y Tahoe 25.6.0), IOPCIFamily, parches OCLP de Tahoe, bloqueo de la pila AMD en el primer arranque sin aceleración y el parche Polaris `manual.amd.polaris.patch.26V2.py`: [**MacHackvery**](https://github.com/miramwhr-create/MacHackvery) ([guía de Tahoe](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26), [scripts](https://github.com/miramwhr-create/MacHackvery/releases/tag/EVERYONE)).
+  *Tahoe route, non-monotonic patches (Darwin 21–24 and Tahoe 25.6.0), IOPCIFamily, Tahoe OCLP patches, AMD-stack block on the first unaccelerated boot and the Polaris patch.*
 - **esctech** — ACPI y mapa USB de la misma placa / ACPI & USB map for the same board ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
 - **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP, [KdkSupportPkg](https://github.com/dortania/KdkSupportPkg), [PatcherSupportPkg](https://github.com/dortania/PatcherSupportPkg)), **RattletraPM** (VoodooTSCSync), **Piker-Alpha** (ssdtPRGen).
 

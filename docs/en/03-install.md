@@ -55,24 +55,23 @@ Don't run the original `nonmonotomic.sh`: the 6 patches are already in the confi
 sudo "/Applications/Install macOS Tahoe.app/Contents/Resources/startosinstall" --agreetolicense --nointeraction
 ```
 
-On every reboot pick the `macOS Installer` entry in OpenCore until it disappears. `-v` shows progress on screen.
+Keep **all cores and Hyper-Threading enabled in BIOS** during the upgrade. On every reboot pick the `macOS Installer` entry in OpenCore until it disappears. `-v` shows progress on screen.
 
 ## 4. First Tahoe boot and Polaris patch
 
-As miramwh says:
+[miramwh's guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) installs Tahoe in stage 2 and **after that** asks for a one-core BIOS boot to run `nonmonotomic.sh` over SSH. Our EFI **already includes all six Darwin 25.6.0 patches**, checked against the 25G342 kernel. We will therefore try the first boot **with all 16 threads**, without running that script. This adaptation has not yet been tested on Tahoe: if a `Non-monotonic time` panic occurs, temporarily try one core **in BIOS**, never `cpus=1`, and inspect the OpenCore log before proceeding. Keep `-amd_no_dgpu_accel` until the Polaris patch completes.
 
-1. **BIOS: a single core** (in the BIOS, not with `cpus=1`). The config already has `-amd_no_dgpu_accel`.
-2. Over SSH from the phone, check the version:
+1. Boot Tahoe and, over SSH from the phone, check the version:
    ```bash
    sw_vers; uname -r          # 26.7.3 / 25G342, Darwin 25.6.0
    ```
-3. Install the KDK:
+2. Install the KDK:
    ```bash
    hdiutil attach ~/Downloads/Kernel_Debug_Kit_26.7.3_build_25G342.dmg
    sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
    ls /Library/Developer/KDKs/      # KDK_26.7.3_25G342.kdk
    ```
-4. Polaris patch (macOS 26 only; needs the matching KDK, relaxed SIP `03080000` and a sealed root volume):
+3. Polaris patch (macOS 26 only; needs the matching KDK, relaxed SIP `03080000` and a sealed root volume):
    ```bash
    sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py --check   # changes nothing
    sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py
@@ -86,7 +85,7 @@ Only if the patch ended with `RESULT: completed with no errors`:
 1. In `config.plist`:
    - **Boot-args:** remove `-amd_no_dgpu_accel`. **Keep `npci=0x3000` and `-amfipassbeta`.**
    - **`Kernel > Block`:** disable (`Enabled = false`) the 11 `Tahoe install: exclude AMD stack…` entries. miramwh labels them "temporarily without the AMD stack, until the Metal patch": the patch installs `AMDRadeonX4000`, and while they are on, OpenCore excludes it.
-2. BIOS: back to **all cores** and Hyper-Threading.
+2. BIOS: **keep all cores** and Hyper-Threading. If you used one core as a fallback, restore them before rebooting.
 3. OpenCore: **Space → Reset NVRAM** once, then boot.
 4. Check:
    ```bash

@@ -10,8 +10,9 @@
 - [ ] Back up the working Sonoma.
 - [ ] Boot Sonoma with the Tahoe EFI (pre-check).
 - [ ] Upgrade to 26.7.3 with `startosinstall`.
-- [ ] First boot on 1 core, KDK 25G342 and the `26V2` Polaris patch.
-- [ ] Drop `-amd_no_dgpu_accel` and the `Kernel > Block` entries, back to 16 threads, check Metal.
+- [ ] First Tahoe boot on all 16 threads with the non-monotonic patches already in the EFI; if `Non-monotonic time` panics, one core in BIOS only as a fallback.
+- [ ] Install KDK 25G342 and run the `26V2` Polaris patch (`--check` first).
+- [ ] Drop `-amd_no_dgpu_accel` and disable the AMD `Kernel > Block` entries; confirm 16 threads and Metal.
 - [ ] Measure the CPU clock (`SSDT-PM`) on Tahoe.
 - [ ] Publish the result and tell miramwh (his MacHackvery table lists EXO273's Tahoe as ⚠️ WORKING).
 
