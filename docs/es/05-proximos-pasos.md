@@ -10,7 +10,7 @@
 - [ ] Respaldo del Sonoma que funciona.
 - [ ] Arrancar Sonoma con la EFI de Tahoe (comprobación previa).
 - [ ] Actualizar a 26.7.3 con `startosinstall`.
-- [ ] Primer arranque de Tahoe con los 16 hilos y los parches non-monotonic ya incluidos en la EFI; si falla por `Non-monotonic time`, un núcleo en BIOS solo como contingencia.
+- [ ] Primer arranque de Tahoe con los 16 hilos y los parches non-monotonic ya incluidos en la EFI; si falla, analizar el log antes de cambiar la BIOS.
 - [ ] Instalar KDK 25G342 y ejecutar el parche Polaris `26V2` (primero `--check`).
 - [ ] Quitar `-amd_no_dgpu_accel` y desactivar los `Kernel > Block` de AMD; comprobar 16 hilos y Metal.
 - [ ] Medir la frecuencia del CPU (`SSDT-PM`) en Tahoe.

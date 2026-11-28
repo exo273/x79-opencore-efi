@@ -59,7 +59,7 @@ Keep **all cores and Hyper-Threading enabled in BIOS** during the upgrade. On ev
 
 ## 4. First Tahoe boot and Polaris patch
 
-[miramwh's guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) installs Tahoe in stage 2 and **after that** asks for a one-core BIOS boot to run `nonmonotomic.sh` over SSH. Our EFI **already includes all six Darwin 25.6.0 patches**, checked against the 25G342 kernel. We will therefore try the first boot **with all 16 threads**, without running that script. This adaptation has not yet been tested on Tahoe: if a `Non-monotonic time` panic occurs, temporarily try one core **in BIOS**, never `cpus=1`, and inspect the OpenCore log before proceeding. Keep `-amd_no_dgpu_accel` until the Polaris patch completes.
+[miramwh's guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) separates installing Tahoe (stage 2) from preparing the system and applying patches over SSH (stage 3). In stage 3 it mentions booting with one core enabled in BIOS before running `nonmonotomic.sh`. **That does not mean installing Tahoe with one core.** Our EFI already includes the six Darwin 25.6.0 non-monotonic patches, checked against the 25G342 kernel: we will try the first boot with **all cores (16 threads)**, without running the script again. This boot has not yet been tested on Tahoe; if it panics, inspect the OpenCore log first and stop before changing BIOS settings. Keep `-amd_no_dgpu_accel` until the Polaris patch completes.
 
 1. Boot Tahoe and, over SSH from the phone, check the version:
    ```bash
@@ -85,7 +85,7 @@ Only if the patch ended with `RESULT: completed with no errors`:
 1. In `config.plist`:
    - **Boot-args:** remove `-amd_no_dgpu_accel`. **Keep `npci=0x3000` and `-amfipassbeta`.**
    - **`Kernel > Block`:** disable (`Enabled = false`) the 11 `Tahoe install: exclude AMD stack…` entries. miramwh labels them "temporarily without the AMD stack, until the Metal patch": the patch installs `AMDRadeonX4000`, and while they are on, OpenCore excludes it.
-2. BIOS: **keep all cores** and Hyper-Threading. If you used one core as a fallback, restore them before rebooting.
+2. BIOS: **keep all cores** and Hyper-Threading.
 3. OpenCore: **Space → Reset NVRAM** once, then boot.
 4. Check:
    ```bash

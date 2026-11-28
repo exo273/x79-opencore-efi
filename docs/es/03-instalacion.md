@@ -59,7 +59,7 @@ Mantén **todos los núcleos y Hyper-Threading activos en la BIOS** durante la a
 
 ## 4. Primer arranque de Tahoe y parche Polaris
 
-La [guía de miramwh](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) instala Tahoe en la etapa 2 y, **después**, pide arrancarlo con un solo núcleo en BIOS para ejecutar `nonmonotomic.sh` por SSH. Nuestra EFI **ya incorpora los seis parches para Darwin 25.6.0**, comprobados contra el kernel de 25G342. Por eso probaremos el primer arranque **con los 16 hilos**, sin ejecutar ese script. Es una adaptación aún no probada en Tahoe: si aparece un panic `Non-monotonic time`, entonces prueba temporalmente un núcleo **desde la BIOS**, nunca `cpus=1`, y revisa el log de OpenCore antes de avanzar. Conserva `-amd_no_dgpu_accel` hasta terminar el parche Polaris.
+La [guía de miramwh](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26) separa instalar Tahoe (etapa 2) de preparar el sistema y aplicar los parches por SSH (etapa 3). En la etapa 3 menciona arrancar con un núcleo en BIOS antes de ejecutar `nonmonotomic.sh`. **Eso no significa instalar Tahoe con un núcleo.** Nuestra EFI ya incorpora los seis parches non-monotonic para Darwin 25.6.0, comprobados contra el kernel de 25G342: probaremos el primer arranque con **todos los núcleos (16 hilos)**, sin volver a ejecutar el script. Este arranque aún no está probado en Tahoe; ante un panic, revisa primero el log de OpenCore y detente antes de cambiar la BIOS. Conserva `-amd_no_dgpu_accel` hasta terminar el parche Polaris.
 
 1. Arranca Tahoe y, por SSH desde el teléfono, comprueba la versión:
    ```bash
@@ -85,7 +85,7 @@ Solo si el parche terminó con `RESULT: completed with no errors`:
 1. En `config.plist`:
    - **Boot-args:** borra `-amd_no_dgpu_accel`. **Deja `npci=0x3000` y `-amfipassbeta`.**
    - **`Kernel > Block`:** desactiva (`Enabled = false`) las 11 entradas `Tahoe install: exclude AMD stack…`. miramwh las marca como «temporalmente sin la pila AMD, hasta el parche Metal»: el parche instala `AMDRadeonX4000`, y si siguen activas OpenCore lo excluye.
-2. BIOS: **mantén todos los núcleos y Hyper-Threading**. Si usaste un solo núcleo como contingencia, restáuralos antes de reiniciar.
+2. BIOS: **mantén todos los núcleos y Hyper-Threading**.
 3. OpenCore: **Espacio → Reset NVRAM** una vez y arranca.
 4. Comprueba:
    ```bash
