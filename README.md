@@ -3,6 +3,8 @@
 **Rama `sonoma` · macOS Sonoma 14.8.9 (23J631, Darwin 23.6.0) instalado y arrancando con los 16 hilos.**
 **Branch `sonoma` · macOS Sonoma 14.8.9 (23J631, Darwin 23.6.0) installed and booting on all 16 threads.**
 
+![Acerca de este Mac: Mac Pro 2019 (MacPro7,1), Xeon E5 2,6 GHz, RX 580 8 GB, 32 GB 1600 MHz DDR3, Sonoma 14.8.9](docs/img/sonoma-acerca-de-este-mac.png)
+
 > [!WARNING]
 > **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`) antes de usarla.
 > **EN:** This EFI targets *this* machine. `PlatformInfo` is blanked: generate your own serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`) before using it.
