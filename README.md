@@ -57,7 +57,7 @@ docs/es, docs/en         documentación / documentation
 
 ## Créditos / Credits
 
-- **miramwh** — parches non-monotonic, IOPCIFamily, ruta a Tahoe y parche Polaris ([hhhhh](https://github.com/miramwhr-create/hhhhh/releases)).
+- **miramwh** — parches non-monotonic, IOPCIFamily, ruta a Tahoe y parche Polaris ([MacHackvery](https://github.com/miramwhr-create/MacHackvery)).
 - **esctech** — ACPI y mapa USB de la misma placa ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
 - **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP), **RattletraPM** (VoodooTSCSync), **Piker-Alpha** (ssdtPRGen).
 
