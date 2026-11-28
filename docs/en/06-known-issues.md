@@ -74,7 +74,7 @@ And turn everything off in **Settings > General > Software Update > Automatic Up
 **Ruled out:**
 - **Software rendering:** it uses the AMD accelerator and the Bronze Metal plugin.
 - **GPU or display errors:** WindowServer logs only show window state changes and ~21 shader compiles in 30 min. `MTLCompilerService` at 0 %.
-- **Spotlight:** `mds_stores` at 0.5 %.
+- **Disk and indexing:** PM9A1 at PCIe 3.0 x4 (8 GT/s), TRIM on, SMART *Verified*, 51 GB free; no idle I/O and no NVMe errors in the log. Spotlight (`mds`) at ~3 %. `Sealed: Broken` is expected after OCLP root patches.
 - **Transparency:** the RX 580 has plenty of headroom; it stays on.
 
 **Current hypothesis:** WindowServer composites what other apps redraw. In the same sample, one Safari tab (`WebKit`) used ~54 %, another ~21 % and Hermes' renderer ~44 %; WindowServer logged ~67,000 wakeups.

@@ -1,7 +1,7 @@
 # X79 OpenCore EFI — Machinist X79 S7 · Xeon E5-2650 v2 · RX 580
 
-**Rama `sonoma` · macOS Sonoma 14.6 (Darwin 23.6.0) instalado y arrancando con los 16 hilos.**
-**Branch `sonoma` · macOS Sonoma 14.6 (Darwin 23.6.0) installed and booting on all 16 threads.**
+**Rama `sonoma` · macOS Sonoma 14.8.9 (23J631, Darwin 23.6.0) instalado y arrancando con los 16 hilos.**
+**Branch `sonoma` · macOS Sonoma 14.8.9 (23J631, Darwin 23.6.0) installed and booting on all 16 threads.**
 
 > [!WARNING]
 > **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`) antes de usarla.
@@ -15,7 +15,7 @@
 | ✅ | Instalación de Sonoma en el NVMe PM9A1 (dual boot con Linux) | Sonoma installed on the PM9A1 NVMe (dual boot with Linux) |
 | ✅ | USB 2.0 (teclado, mouse, almacenamiento) | USB 2.0 (keyboard, mouse, storage) |
 | ✅ | SSH, actualizaciones automáticas desactivadas | SSH, automatic updates disabled |
-| ⚠️ | Aceleración RX 580 con OCLP: **Metal 2**, algo lenta | RX 580 acceleration via OCLP: **Metal 2**, somewhat slow |
+| ✅ | Aceleración RX 580 por hardware con OCLP (non-AVX2): **Metal 2**, 8 GB VRAM | RX 580 hardware acceleration via OCLP (non-AVX2): **Metal 2**, 8 GB VRAM |
 | ⏳ | Tahoe 26 (ruta de miramwh) | Tahoe 26 (miramwh's route) |
 
 ## Documentación / Documentation

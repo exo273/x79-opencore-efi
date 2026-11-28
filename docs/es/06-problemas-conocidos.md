@@ -74,7 +74,7 @@ Y desactivar todo en **Ajustes > General > Actualización de software > Actualiz
 **Lo que se descartó:**
 - **Dibujo por software:** usa el acelerador AMD y el plugin Metal Bronze.
 - **Errores de GPU o pantalla:** los registros de WindowServer solo muestran cambios de estado de ventanas y ~21 compilaciones de shaders en 30 min. `MTLCompilerService` al 0 %.
-- **Spotlight:** `mds_stores` al 0,5 %.
+- **Disco e indexación:** PM9A1 a PCIe 3.0 x4 (8 GT/s), TRIM activo, SMART *Verified*, 51 GB libres; sin E/S en reposo y sin errores NVMe en el registro. Spotlight (`mds`) al ~3 %. `Sealed: Broken` es normal tras los root patches de OCLP.
 - **Transparencia:** la RX 580 tiene potencia de sobra; no se desactiva.
 
 **Hipótesis actual:** WindowServer compone lo que repintan otras apps. En la misma medición, una pestaña de Safari (`WebKit`) usaba ~54 %, otra ~21 % y el proceso gráfico de Hermes ~44 %; WindowServer registró ~67 000 despertares.
