@@ -46,7 +46,13 @@ CachyOS and macOS can't run at the same time, so the SSH client is a phone (Term
 sudo systemsetup -setremotelogin on
 sudo softwareupdate --schedule off
 sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool false
 ```
+
+> **Important:** `--schedule off` alone isn't enough. With automatic checking on, `com.apple.MobileSoftwareUpdate.UpdateBrainService` can sit at ~280 % CPU for hours and the whole system feels slow (see [known issues](06-known-issues.md#3-general-slowness-updatebrainservice)). Also turn everything off in **Settings > General > Software Update > Automatic Updates**, and check that `softwareupdate --schedule` says *turned off*.
 
 Data miramwh asks for to build the Tahoe config:
 ```bash

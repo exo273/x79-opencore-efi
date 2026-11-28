@@ -46,7 +46,13 @@ CachyOS y macOS no corren a la vez, así que el cliente SSH es el teléfono (Ter
 sudo systemsetup -setremotelogin on
 sudo softwareupdate --schedule off
 sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool false
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool false
 ```
+
+> **Importante:** `--schedule off` solo no basta. Con la búsqueda automática activa, `com.apple.MobileSoftwareUpdate.UpdateBrainService` puede quedarse horas usando ~280 % de CPU y el sistema se siente lento (ver [problemas conocidos](06-problemas-conocidos.md#3-lentitud-general-updatebrainservice)). Desactiva también todo en **Ajustes > General > Actualización de software > Actualizaciones automáticas**, y comprueba con `softwareupdate --schedule` que diga *turned off*.
 
 Datos que pide miramwh para la config de Tahoe:
 ```bash
