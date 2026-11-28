@@ -27,6 +27,7 @@
 | [3. Instalación y post-instalación](docs/es/03-instalacion.md) | [3. Install & post-install](docs/en/03-install.md) |
 | [4. Diagnóstico: de panic a escritorio](docs/es/04-diagnostico.md) | [4. Troubleshooting: from panic to desktop](docs/en/04-troubleshooting.md) |
 | [5. Próximos pasos](docs/es/05-proximos-pasos.md) | [5. Next steps](docs/en/05-next-steps.md) |
+| [6. Problemas conocidos](docs/es/06-problemas-conocidos.md) | [6. Known issues](docs/en/06-known-issues.md) |
 
 ## Lo esencial / The key fixes
 
