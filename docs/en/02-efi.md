@@ -1,0 +1,70 @@
+# 2. The EFI explained
+
+[Español](../es/02-efi.md) · [Index](../../README.md)
+
+OpenCore **1.0.7 DEBUG** (writes `opencore-*.txt` to the USB root). Passes `ocvalidate` 1.0.7 with no issues.
+
+## SMBIOS
+`MacPro7,1`, `UpdateSMBIOSMode = Create`. **Serial, MLB, UUID and ROM are blank in the repo**: generate yours with GenSMBIOS.
+
+## ACPI (from esctech, same board)
+
+| Table | Purpose |
+|---|---|
+| `esc-DSDT.aml` | **Stock DSDT of this board** with two changes: sequential processor IDs (`C010`=0x10, …; stock jumps to 0x80) and the **MMIOH window zeroed** |
+| `esc-SSDT-UNC.aml` | Disables the uncore devices that break `IOPCIFamily`/`AppleACPIPlatform` on X79 since Big Sur |
+| `esc-SSDT-PLUG.aml` | `plugin-type` on `\_SB.SCK0.C000` |
+| `esc-SSDT-EC.aml` | Fake EC |
+| `esc-SSDT-HDEF.aml`, `esc-SSDT-IMEI.aml` | Audio and IMEI |
+
+ACPI patches: HPET `_CRS`→`XCRS`, TMR/PIC/RTC IRQ (the classic Dortania set), and USB renames `EUSB/USBE/EHC1/EHC2` → `EH01/EH02`.
+
+> Tried and **dropped**: our own 1-socket DSDT + `SSDT-CpuPm-1S`. The kernel boots but hangs at PCI configuration. See [troubleshooting](04-troubleshooting.md).
+
+## Kexts
+
+| Kext | Version | Purpose |
+|---|---|---|
+| Lilu | 1.7.2 | Patch engine (needed by the others) |
+| VirtualSMC + SMCProcessor + SMCSuperIO | 1.3.8 | SMC emulation, sensors |
+| WhateverGreen | 1.7.1 | GPU (Darwin ≤ 24 only) |
+| AppleALC | 1.9.8 | Audio, `alcid=11` |
+| RealtekRTL8111 | 3.0.0 | Ethernet RTL8111H |
+| NVMeFix | 1.1.3 | PM9A1 NVMe power management |
+| CryptexFixup | 1.0.5 | Non-AVX2 CPU (Ventura+) |
+| RestrictEvents | 1.1.7 | `revpatch=sbvmm` (updates on unsupported CPU) |
+| AMFIPass | 1.4.1 | For OCLP root patches |
+| KDKlessWorkaround | 1.0.0 | Non-AVX2 Polaris before root patching |
+| AppleIntelCPUPowerManagement(+Client) | 222.0.0 | Ivy Bridge power management (OCLP) |
+| VoodooTSCSync | 1.x | Kernel-side TSC sync |
+| USBPorts-esc | 1.0 | Mapa USB EH01/EH02 (from esctech, `model` = MacPro7,1) |
+
+## Kernel patches (from miramwh)
+
+| Identifier | Min–Max kernel | Find → Replace | Count |
+|---|---|---|---|
+| `com.apple.iokit.IOPCIFamily` | 23.0.0 – | `4584e4754b` → `4584e4eb4b` | 1 |
+| `kernel` | 21.0.0 – 24.99.99 | `48000000020000480000580000000f0000000000` → `…669066906690` | 3 |
+| `kernel` | 21.0.0 – 24.99.99 | `480000800400000f0000000000` → `…669066906690` | 2 |
+
+- **IOPCIFamily (Sonoma+)**: fixes PCI enumeration on X79 (OCLP).
+- **Non-monotonic**: neutralise `panic("Non-monotonic time…")` in `thread_quantum_expire/thread_unblock/thread_invoke/thread_dispatch`. The TSC is never perfect and Monterey+ panics on it. **Darwin 21–24 only**; for Tahoe 25G241 miramwh has 6 other patches pinned to 25.6.0.
+
+## Relevant quirks
+
+- **Booter:** `AvoidRuntimeDefrag`, `EnableSafeModeSlide`, `EnableWriteUnprotector`, `FixupAppleEfiImages`, `ProvideCustomSlide`, `SetupVirtualMap`.
+- **Kernel:** `AppleXcpmExtraMsrs`, `DisableIoMapper`, `DisableLinkeditJettison`, `PanicNoKextDump`, `PowerTimeoutKernelPanic`, `ProvideCurrentCpuInfo`, `SetApfsTrimTimeout = -1`.
+- **UEFI:** **`TscSyncTimeout = 500000`** (log: `OCCPU: Completed TSC sync with code - Success`), `IgnoreInvalidFlexRatio`, `ReleaseUsbOwnership`, `RequestBootVarRouting`, `EnableVectorAcceleration`.
+- **Security:** `SecureBootModel = Disabled`, `Vault = Optional`, `csr-active-config = 03080000`.
+
+## boot-args
+
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic -amd_no_dgpu_accel npci=0x3000`
+
+| Arg | Why |
+|---|---|
+| `npci=0x3000` | Needed on X79 to get past PCI configuration |
+| `-amd_no_dgpu_accel` | No RX 580 acceleration (avoids driver panics before the Polaris patch) |
+| `-lilubetaall` | Kexts on undeclared macOS versions |
+| `ipc_control_port_options=0` | Root-patch compatibility |
+| `-v keepsyms=1 debug=0x100 msgbuf=1048576` | Debugging: no reboot on panic, readable symbols |

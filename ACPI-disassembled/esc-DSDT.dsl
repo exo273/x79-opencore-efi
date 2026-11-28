@@ -5,20 +5,20 @@
  * 
  * Disassembling to symbolic ASL+ operators
  *
- * Disassembly of DSDT.aml
+ * Disassembly of EFI/OC/ACPI/esc-DSDT.aml
  *
  * Original Table Header:
  *     Signature        "DSDT"
- *     Length           0x00006710 (26384)
+ *     Length           0x000088AE (34990)
  *     Revision         0x02
- *     Checksum         0x14
+ *     Checksum         0xF9
  *     OEM ID           "ALASKA"
  *     OEM Table ID     "A M I"
- *     OEM Revision     0x00000021 (33)
+ *     OEM Revision     0x00000020 (32)
  *     Compiler ID      "INTL"
- *     Compiler Version 0x20260408 (539362312)
+ *     Compiler Version 0x20051117 (537202967)
  */
-DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
+DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000020)
 {
     Name (SP1O, 0x2E)
     Name (IO1B, 0x0A00)
@@ -47,7 +47,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
     Name (PEBS, 0xD0000000)
     Name (LAPB, 0xFEE00000)
     Name (LAPL, 0x00100000)
-    Name (VTD0, 0xFBFFC000)
+    Name (VTD0, 0xFFFFFFFF)
     Name (ACPH, 0xDE)
     Name (ASSB, Zero)
     Name (AOTB, Zero)
@@ -283,8 +283,8 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
     Name (SS2, Zero)
     Name (SS3, Zero)
     Name (SS4, One)
-    Name (IOST, 0x4400)
-    Name (TOPM, Zero)
+    Name (IOST, 0x4401)
+    Name (TOPM, 0x00000000)
     Name (ROMS, 0xFFE00000)
     Name (VGAF, One)
     Scope (_SB)
@@ -2236,20 +2236,20 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             }
 
             Name (CPRB, One)
-            Name (LVGA, One)
+            Name (LVGA, 0x01)
             Name (STAV, 0x0F)
-            Name (BRB, Zero)
-            Name (BRL, 0xFF)
+            Name (BRB, 0x0000)
+            Name (BRL, 0x00FF)
             Name (IOB, 0x1000)
             Name (IOL, 0xF000)
             Name (MBB, 0xCC000000)
             Name (MBL, 0x30000000)
-            Name (MABL, 0x40000000)
-            Name (MABH, 0x08)
-            Name (MALL, 0xC0000000)
-            Name (MALH, 0x3817)
-            Name (MAML, 0xFFFFFFFF)
-            Name (MAMH, 0x381F)
+            Name (MABL, 0x00000000)
+            Name (MABH, 0x00000000)
+            Name (MALL, 0x00000000)
+            Name (MALH, 0x00000000)
+            Name (MAML, 0x00000000)
+            Name (MAMH, 0x00000000)
             Name (CRS1, ResourceTemplate ()
             {
                 WordBusNumber (ResourceProducer, MinFixed, MaxFixed, PosDecode,
@@ -2431,15 +2431,15 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                     If ((MALH || MALL))
                     {
                         CreateDWordField (CRS1, \_SB.PCI0._Y05._MIN, MN8L)  // _MIN: Minimum Base Address
-                        Local0 = 0xB8
+                        Local0 = (0xB4 + 0x04)
                         CreateDWordField (CRS1, Local0, MN8H)
                         MN8L = MABL /* \_SB_.PCI0.MABL */
                         MN8H = MABH /* \_SB_.PCI0.MABH */
                         CreateDWordField (CRS1, \_SB.PCI0._Y05._MAX, MX8L)  // _MAX: Maximum Base Address
-                        Local1 = 0xC0
+                        Local1 = (0xBC + 0x04)
                         CreateDWordField (CRS1, Local1, MX8H)
                         CreateDWordField (CRS1, \_SB.PCI0._Y05._LEN, LN8L)  // _LEN: Length
-                        Local2 = 0xD0
+                        Local2 = (0xCC + 0x04)
                         CreateDWordField (CRS1, Local2, LN8H)
                         MN8L = MABL /* \_SB_.PCI0.MABL */
                         MN8H = MABH /* \_SB_.PCI0.MABH */
@@ -2493,13 +2493,13 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                     If ((MALH || MALL))
                     {
                         CreateDWordField (CRS2, \_SB.PCI0._Y0B._MIN, MN9L)  // _MIN: Minimum Base Address
-                        Local0 = 0x76
+                        Local0 = (0x72 + 0x04)
                         CreateDWordField (CRS2, Local0, MN9H)
                         CreateDWordField (CRS2, \_SB.PCI0._Y0B._MAX, MX9L)  // _MAX: Maximum Base Address
-                        Local1 = 0x7E
+                        Local1 = (0x7A + 0x04)
                         CreateDWordField (CRS2, Local1, MX9H)
                         CreateDWordField (CRS2, \_SB.PCI0._Y0B._LEN, LN9L)  // _LEN: Length
-                        Local2 = 0x8E
+                        Local2 = (0x8A + 0x04)
                         CreateDWordField (CRS2, Local2, LN9H)
                         MN9L = MABL /* \_SB_.PCI0.MABL */
                         MN9H = MABH /* \_SB_.PCI0.MABH */
@@ -3186,7 +3186,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
 
                         ACTR = Arg1
                         Local1 = (IOAH << 0x08)
-                        Local1 |= IOAL /* \_SB_.PCI0.SBRG.SIO1.IOAL */
+                        Local1 |= IOAL
                         RRIO (Arg0, Arg1, Local1, 0x08)
                         EXFG ()
                     }
@@ -3213,7 +3213,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                     {
                         ENFG (CGLD (Arg0))
                         IO11 = (IOAH << 0x08)
-                        IO11 |= IOAL /* \_SB_.PCI0.SBRG.SIO1.IOAL */
+                        IO11 |= IOAL /* \_SB_.PCI0.SBRG.SIO1.IO11 */
                         IO12 = IO11 /* \_SB_.PCI0.SBRG.SIO1.IO11 */
                         LEN1 = 0x08
                         If (INTR)
@@ -5427,35 +5427,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                             Zero, 
                             Zero
                         })
-                        Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                        Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                         {
-                            ToPLD (
-                                PLD_Revision           = 0x1,
-                                PLD_IgnoreColor        = 0x1,
-                                PLD_Red                = 0x0,
-                                PLD_Green              = 0x0,
-                                PLD_Blue               = 0x0,
-                                PLD_Width              = 0x0,
-                                PLD_Height             = 0x0,
-                                PLD_UserVisible        = 0x0,
-                                PLD_Dock               = 0x0,
-                                PLD_Lid                = 0x0,
-                                PLD_Panel              = "UNKNOWN",
-                                PLD_VerticalPosition   = "UPPER",
-                                PLD_HorizontalPosition = "LEFT",
-                                PLD_Shape              = "UNKNOWN",
-                                PLD_GroupOrientation   = 0x0,
-                                PLD_GroupToken         = 0x0,
-                                PLD_GroupPosition      = 0x0,
-                                PLD_Bay                = 0x0,
-                                PLD_Ejectable          = 0x0,
-                                PLD_EjectRequired      = 0x0,
-                                PLD_CabinetNumber      = 0x0,
-                                PLD_CardCageNumber     = 0x0,
-                                PLD_Reference          = 0x0,
-                                PLD_Rotation           = 0x0,
-                                PLD_Order              = 0x0)
-
+                            0x81, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            0x30, 
+                            0x1C, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero
                         })
                         Device (PR30)
                         {
@@ -5467,35 +5456,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "LEFT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1C, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5509,35 +5487,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "CENTER",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1D, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5551,35 +5518,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "CENTER",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1D, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5593,35 +5549,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5635,35 +5580,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "UNKNOWN",
-                                    PLD_VerticalPosition   = "LOWER",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xB1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5677,35 +5611,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "UNKNOWN",
-                                    PLD_VerticalPosition   = "LOWER",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xB1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5719,35 +5642,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "UNKNOWN",
-                                    PLD_VerticalPosition   = "LOWER",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xB1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5761,35 +5673,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "UNKNOWN",
-                                    PLD_VerticalPosition   = "LOWER",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xB1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
                     }
@@ -5821,35 +5722,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                             Zero, 
                             Zero
                         })
-                        Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                        Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                         {
-                            ToPLD (
-                                PLD_Revision           = 0x1,
-                                PLD_IgnoreColor        = 0x1,
-                                PLD_Red                = 0x0,
-                                PLD_Green              = 0x0,
-                                PLD_Blue               = 0x0,
-                                PLD_Width              = 0x0,
-                                PLD_Height             = 0x0,
-                                PLD_UserVisible        = 0x0,
-                                PLD_Dock               = 0x0,
-                                PLD_Lid                = 0x0,
-                                PLD_Panel              = "UNKNOWN",
-                                PLD_VerticalPosition   = "UPPER",
-                                PLD_HorizontalPosition = "LEFT",
-                                PLD_Shape              = "UNKNOWN",
-                                PLD_GroupOrientation   = 0x0,
-                                PLD_GroupToken         = 0x0,
-                                PLD_GroupPosition      = 0x0,
-                                PLD_Bay                = 0x0,
-                                PLD_Ejectable          = 0x0,
-                                PLD_EjectRequired      = 0x0,
-                                PLD_CabinetNumber      = 0x0,
-                                PLD_CardCageNumber     = 0x0,
-                                PLD_Reference          = 0x0,
-                                PLD_Rotation           = 0x0,
-                                PLD_Order              = 0x0)
-
+                            0x81, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            0x30, 
+                            0x1C, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero, 
+                            Zero
                         })
                         Device (PR30)
                         {
@@ -5861,35 +5751,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "LEFT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1C, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5903,35 +5782,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "CENTER",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1D, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5945,35 +5813,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "CENTER",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1D, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -5987,35 +5844,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -6029,35 +5875,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "UNKNOWN",
-                                    PLD_VerticalPosition   = "LOWER",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xB1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
 
@@ -6071,35 +5906,24 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                                 Zero, 
                                 Zero
                             })
-                            Name (_PLD, Package (0x01)  // _PLD: Physical Location of Device
+                            Name (_PLD, Package (0x10)  // _PLD: Physical Location of Device
                             {
-                                ToPLD (
-                                    PLD_Revision           = 0x1,
-                                    PLD_IgnoreColor        = 0x1,
-                                    PLD_Red                = 0x0,
-                                    PLD_Green              = 0x0,
-                                    PLD_Blue               = 0x0,
-                                    PLD_Width              = 0x0,
-                                    PLD_Height             = 0x0,
-                                    PLD_UserVisible        = 0x1,
-                                    PLD_Dock               = 0x0,
-                                    PLD_Lid                = 0x0,
-                                    PLD_Panel              = "FRONT",
-                                    PLD_VerticalPosition   = "",
-                                    PLD_HorizontalPosition = "RIGHT",
-                                    PLD_Shape              = "UNKNOWN",
-                                    PLD_GroupOrientation   = 0x0,
-                                    PLD_GroupToken         = 0x0,
-                                    PLD_GroupPosition      = 0x0,
-                                    PLD_Bay                = 0x0,
-                                    PLD_Ejectable          = 0x0,
-                                    PLD_EjectRequired      = 0x0,
-                                    PLD_CabinetNumber      = 0x0,
-                                    PLD_CardCageNumber     = 0x0,
-                                    PLD_Reference          = 0x0,
-                                    PLD_Rotation           = 0x0,
-                                    PLD_Order              = 0x0)
-
+                                0x81, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                0xE1, 
+                                0x1E, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero, 
+                                Zero
                             })
                         }
                     }
@@ -7614,8 +7438,8 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
 
             Method (GXDV, 1, NotSerialized)
             {
-                Name (PRF1, One)
-                Name (PRF2, One)
+                Name (PRF1, 0x03)
+                Name (PRF2, 0x01)
                 If (((PRF1 == One) && (Arg0 == One)))
                 {
                     Return (Package (0x01)
@@ -7632,15 +7456,15 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
                     })
                 }
 
-                OperationRegion (PRFA, SystemMemory, 0xBB274018, One)
+                OperationRegion (PRFA, SystemMemory, 0xBB274018, 0x00C0)
                 Field (PRFA, ByteAcc, NoLock, Preserve)
                 {
-                    XMP1,   0, 
-                    XMP2,   0
+                    XMP1,   768, 
+                    XMP2,   768
                 }
 
                 Name (RPKG, Package (0x02){})
-                Name (XMPT, Buffer (Zero){})
+                Name (XMPT, Buffer (0x0060){})
                 If ((Arg0 == One))
                 {
                     XMPT = XMP1 /* \_SB_.PTMD.GXDV.XMP1 */
@@ -7701,10 +7525,10 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
         Name (P1ID, 0x20)
         Name (P2ID, 0x40)
         Name (P3ID, 0x60)
-        Name (P0BM, 0xFFFF)
-        Name (P1BM, Zero)
-        Name (P2BM, Zero)
-        Name (P3BM, Zero)
+        Name (P0BM, 0x000FFFFF)
+        Name (P1BM, 0x00000000)
+        Name (P2BM, 0x00000000)
+        Name (P3BM, 0x00000000)
         Name (CUU0, Zero)
         Name (CUU1, Zero)
         Name (CUU2, Zero)
@@ -7814,7 +7638,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C000, 0x00, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, Zero)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP000")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7832,7 +7656,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C001, 0x01, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, One)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP001")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7850,7 +7674,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C002, 0x02, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x02)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP002")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7868,7 +7692,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C003, 0x03, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x03)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP003")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7886,7 +7710,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C004, 0x04, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x04)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP004")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7904,7 +7728,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C005, 0x05, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x05)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP005")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7922,7 +7746,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C006, 0x06, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x06)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP006")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7940,7 +7764,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C007, 0x07, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x07)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP007")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7958,7 +7782,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C008, 0x08, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x08)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP008")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7976,7 +7800,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C009, 0x09, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x09)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP009")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -7994,7 +7818,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00A, 0x0A, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0A)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00A")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -8012,7 +7836,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00B, 0x0B, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0B)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00B")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -8030,7 +7854,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00C, 0x0C, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0C)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00C")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -8048,7 +7872,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00D, 0x0D, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0D)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00D")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -8066,7 +7890,7 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00E, 0x0E, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0E)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00E")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
@@ -8084,11 +7908,1931 @@ DefinitionBlock ("", "DSDT", 2, "ALASKA", "A M I", 0x00000021)
             Processor (C00F, 0x0F, 0x00000410, 0x06)
             {
                 Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                Name (_UID, 0x0F)  // _UID: Unique ID
+                Name (_UID, "PCI0-CP00F")  // _UID: Unique ID
                 Name (_PXM, Zero)  // _PXM: Device Proximity
                 Method (_STA, 0, NotSerialized)  // _STA: Status
                 {
                     If ((CSTA (Zero, 0x0F) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C010, 0x10, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP010")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x10) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C011, 0x11, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP011")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x11) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C012, 0x12, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP012")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x12) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C013, 0x13, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP013")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x13) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C014, 0x80, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP014")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x14) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C015, 0x81, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP015")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x15) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C016, 0x82, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP016")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x16) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C017, 0x83, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP017")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x17) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C018, 0x84, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP018")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x18) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C019, 0x85, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP019")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x19) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C01A, 0x86, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP01A")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x1A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C01B, 0x87, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP01B")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x1B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C01C, 0x88, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP01C")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x1C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C01D, 0x89, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI0-CP01D")  // _UID: Unique ID
+                Name (_PXM, Zero)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (Zero, 0x1D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+        }
+
+        Device (SCK1)
+        {
+            Name (_HID, "ACPI0004" /* Module Device */)  // _HID: Hardware ID
+            Name (_UID, "CPUSCK1")  // _UID: Unique ID
+            Name (SCKN, One)
+            Name (LSTA, 0xFF)
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                CUU1 = "CPUSCK1"
+                Local0 = PSTA (One)
+                Local1 = (Local0 & 0x03)
+                LSTA = Local1
+                Return (Local0)
+            }
+
+            Processor (C100, 0x8A, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP100")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, Zero) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C101, 0x8B, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP101")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, One) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C102, 0x8C, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP102")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x02) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C103, 0x8D, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP103")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x03) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C104, 0x8E, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP104")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x04) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C105, 0x8F, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP105")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x05) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C106, 0x90, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP106")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x06) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C107, 0x91, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP107")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x07) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C108, 0x92, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP108")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x08) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C109, 0x93, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP109")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x09) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10A, 0x94, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10A")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10B, 0x95, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10B")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10C, 0x96, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10C")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10D, 0x97, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10D")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10E, 0x98, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10E")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0E) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C10F, 0x99, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP10F")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x0F) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C110, 0x9A, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP110")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x10) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C111, 0x9B, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP111")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x11) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C112, 0x9C, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP112")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x12) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C113, 0x9D, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP113")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x13) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C114, 0x9E, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP114")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x14) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C115, 0x9F, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP115")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x15) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C116, 0xA0, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP116")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x16) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C117, 0xA1, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP117")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x17) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C118, 0xA2, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP118")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x18) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C119, 0xA3, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP119")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x19) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C11A, 0xA4, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP11A")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x1A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C11B, 0xA5, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP11B")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x1B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C11C, 0xA6, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP11C")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x1C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C11D, 0xA7, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI1-CP11D")  // _UID: Unique ID
+                Name (_PXM, One)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (One, 0x1D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+        }
+
+        Device (SCK2)
+        {
+            Name (_HID, "ACPI0004" /* Module Device */)  // _HID: Hardware ID
+            Name (_UID, "CPUSCK2")  // _UID: Unique ID
+            Name (SCKN, 0x02)
+            Name (LSTA, 0xFF)
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                CUU2 = "CPUSCK2"
+                Local0 = PSTA (0x02)
+                Local1 = (Local0 & 0x03)
+                LSTA = Local1
+                Return (Local0)
+            }
+
+            Processor (C200, 0xA8, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP200")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, Zero) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C201, 0xA9, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP201")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, One) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C202, 0xAA, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP202")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x02) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C203, 0xAB, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP203")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x03) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C204, 0xAC, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP204")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x04) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C205, 0xAD, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP205")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x05) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C206, 0xAE, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP206")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x06) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C207, 0xAF, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP207")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x07) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C208, 0xB0, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP208")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x08) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C209, 0xB1, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP209")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x09) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20A, 0xB2, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20A")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20B, 0xB3, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20B")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20C, 0xB4, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20C")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20D, 0xB5, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20D")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20E, 0xB6, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20E")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0E) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C20F, 0xB7, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP20F")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x0F) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C210, 0xB8, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP210")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x10) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C211, 0xB9, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP211")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x11) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C212, 0xBA, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP212")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x12) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C213, 0xBB, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP213")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x13) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C214, 0xBC, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP214")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x14) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C215, 0xBD, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP215")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x15) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C216, 0xBE, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP216")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x16) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C217, 0xBF, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP217")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x17) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C218, 0xC0, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP218")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x18) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C219, 0xC1, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP219")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x19) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C21A, 0xC2, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP21A")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x1A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C21B, 0xC3, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP21B")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x1B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C21C, 0xC4, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP21C")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x1C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C21D, 0xC5, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI2-CP21D")  // _UID: Unique ID
+                Name (_PXM, 0x02)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x02, 0x1D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+        }
+
+        Device (SCK3)
+        {
+            Name (_HID, "ACPI0004" /* Module Device */)  // _HID: Hardware ID
+            Name (_UID, "CPUSCK3")  // _UID: Unique ID
+            Name (SCKN, 0x03)
+            Name (LSTA, 0xFF)
+            Method (_STA, 0, NotSerialized)  // _STA: Status
+            {
+                CUU3 = "CPUSCK3"
+                Local0 = PSTA (0x03)
+                Local1 = (Local0 & 0x03)
+                LSTA = Local1
+                Return (Local0)
+            }
+
+            Processor (C300, 0xC6, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP300")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, Zero) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C301, 0xC7, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP301")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, One) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C302, 0xC8, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP302")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x02) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C303, 0xC9, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP303")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x03) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C304, 0xCA, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP304")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x04) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C305, 0xCB, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP305")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x05) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C306, 0xCC, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP306")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x06) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C307, 0xCD, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP307")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x07) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C308, 0xCE, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP308")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x08) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C309, 0xCF, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP309")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x09) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30A, 0xD0, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30A")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30B, 0xD1, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30B")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30C, 0xD2, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30C")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30D, 0xD3, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30D")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0D) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30E, 0xD4, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30E")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0E) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C30F, 0xD5, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP30F")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x0F) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C310, 0xD6, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP310")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x10) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C311, 0xD7, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP311")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x11) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C312, 0xD8, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP312")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x12) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C313, 0xD9, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP313")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x13) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C314, 0xDA, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP314")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x14) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C315, 0xDB, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP315")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x15) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C316, 0xDC, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP316")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x16) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C317, 0xDD, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP317")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x17) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C318, 0xDE, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP318")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x18) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C319, 0xDF, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP319")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x19) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C31A, 0xE0, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP31A")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x1A) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C31B, 0xE1, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP31B")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x1B) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C31C, 0xE2, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP31C")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x1C) == Zero))
+                    {
+                        Return (Zero)
+                    }
+                    Else
+                    {
+                        Return (0x0F)
+                    }
+                }
+            }
+
+            Processor (C31D, 0xE3, 0x00000410, 0x06)
+            {
+                Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
+                Name (_UID, "PCI3-CP31D")  // _UID: Unique ID
+                Name (_PXM, 0x03)  // _PXM: Device Proximity
+                Method (_STA, 0, NotSerialized)  // _STA: Status
+                {
+                    If ((CSTA (0x03, 0x1D) == Zero))
                     {
                         Return (Zero)
                     }

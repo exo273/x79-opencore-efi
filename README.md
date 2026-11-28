@@ -1,0 +1,56 @@
+# X79 OpenCore EFI — Machinist X79 S7 · Xeon E5-2650 v2 · RX 580
+
+**Rama `sonoma` · macOS Sonoma 14.6 (Darwin 23.6.0) instalado y arrancando con los 16 hilos.**
+**Branch `sonoma` · macOS Sonoma 14.6 (Darwin 23.6.0) installed and booting on all 16 threads.**
+
+> [!WARNING]
+> **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`) antes de usarla.
+> **EN:** This EFI targets *this* machine. `PlatformInfo` is blanked: generate your own serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`) before using it.
+
+## Estado / Status
+
+| | ES | EN |
+|---|---|---|
+| ✅ | Arranque con 16 hilos (8C/16T), sin `cpus=1` | Boots on 16 threads (8C/16T), no `cpus=1` |
+| ✅ | Instalación de Sonoma en el NVMe PM9A1 (dual boot con Linux) | Sonoma installed on the PM9A1 NVMe (dual boot with Linux) |
+| ✅ | USB 2.0 (teclado, mouse, almacenamiento) | USB 2.0 (keyboard, mouse, storage) |
+| ✅ | SSH, actualizaciones automáticas desactivadas | SSH, automatic updates disabled |
+| ❌ | **Aceleración gráfica RX 580** (OCLP no la habilita) | **RX 580 graphics acceleration** (OCLP does not enable it) |
+| ⏳ | Tahoe 26 (ruta de miramwh) | Tahoe 26 (miramwh's route) |
+
+## Documentación / Documentation
+
+| Español | English |
+|---|---|
+| [1. Hardware y BIOS](docs/es/01-hardware-bios.md) | [1. Hardware & BIOS](docs/en/01-hardware-bios.md) |
+| [2. La EFI explicada](docs/es/02-efi.md) | [2. The EFI explained](docs/en/02-efi.md) |
+| [3. Instalación y post-instalación](docs/es/03-instalacion.md) | [3. Install & post-install](docs/en/03-install.md) |
+| [4. Diagnóstico: de panic a escritorio](docs/es/04-diagnostico.md) | [4. Troubleshooting: from panic to desktop](docs/en/04-troubleshooting.md) |
+| [5. Próximos pasos](docs/es/05-proximos-pasos.md) | [5. Next steps](docs/en/05-next-steps.md) |
+
+## Lo esencial / The key fixes
+
+1. **TSC desincronizado por la BIOS** (~1.6·10⁹ ciclos entre núcleos) → `UEFI > Quirks > TscSyncTimeout = 500000` + VoodooTSCSync.
+   *BIOS leaves TSCs out of sync* → same fix.
+2. **Panic `Non-monotonic time` en `thread_unblock`** → parches de kernel non-monotonic de miramwh (Darwin 21–24).
+   *`Non-monotonic time` panic* → miramwh's non-monotonic kernel patches.
+3. **Cuelgue en `[ PCI configuration begin ]`** → ACPI de esctech (DSDT de stock con IDs de CPU secuenciales, SSDT-UNC) + **Above 4G Decoding y ReBAR desactivados** + `npci=0x3000`.
+   *Hang at PCI configuration* → esctech's ACPI + **Above 4G & ReBAR off** + `npci=0x3000`.
+4. **Sin teclado/mouse** → mapa USB `USBPorts-esc.kext` para los controladores `EH01/EH02`.
+   *No keyboard/mouse* → `USBPorts-esc.kext` USB map for `EH01/EH02`.
+
+## Estructura / Layout
+
+```
+EFI/                     OpenCore 1.0.7 (DEBUG) — copiar a la ESP / copy to the ESP
+ACPI-disassembled/       .dsl de las tablas usadas / disassembled tables in use
+docs/es, docs/en         documentación / documentation
+```
+
+## Créditos / Credits
+
+- **miramwh** — parches non-monotonic, IOPCIFamily, ruta a Tahoe y parche Polaris ([hhhhh](https://github.com/miramwhr-create/hhhhh/releases)).
+- **esctech** — ACPI y mapa USB de la misma placa ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
+- **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP), **RattletraPM** (VoodooTSCSync).
+
+Rama `main` = estado anterior (panic en `AppleACPICPU`). / Branch `main` = previous state (`AppleACPICPU` panic).
