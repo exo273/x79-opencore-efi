@@ -2,6 +2,8 @@
 
 [English](../en/06-known-issues.md) · [Índice](../../README.md)
 
+> Estos problemas se resolvieron en **Sonoma** y los arreglos ya vienen en la EFI de Tahoe. Los problemas propios de Tahoe se irán agregando aquí cuando se haga la actualización.
+
 | # | Problema | Estado |
 |---|---|---|
 | 1 | RX 580 solo con Metal 2 (drivers de Monterey vía OCLP, CPU sin AVX2) | ⚠️ Funciona; es el límite en Sonoma sin AVX2 |

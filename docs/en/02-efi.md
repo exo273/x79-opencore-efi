@@ -50,7 +50,40 @@ ACPI patches: HPET `_CRS`→`XCRS`, TMR/PIC/RTC IRQ (the classic Dortania set), 
 | `kernel` | 21.0.0 – 24.99.99 | `480000800400000f0000000000` → `…669066906690` | 2 |
 
 - **IOPCIFamily (Sonoma+)**: fixes PCI enumeration on X79 (OCLP).
-- **Non-monotonic**: neutralise `panic("Non-monotonic time…")` in `thread_quantum_expire/thread_unblock/thread_invoke/thread_dispatch`. The TSC is never perfect and Monterey+ panics on it. **Darwin 21–24 only**; for Tahoe 25G241 miramwh has 6 other patches pinned to 25.6.0.
+- **Non-monotonic**: neutralise `panic("Non-monotonic time…")` in `thread_quantum_expire/thread_unblock/thread_invoke/thread_dispatch`. The TSC is never perfect and Monterey+ panics on it. **Darwin 21–24 only**; Tahoe uses the 6 in the next section.
+
+## What Tahoe adds
+
+The Tahoe config is the working Sonoma one plus the following, taken from [miramwh's Tahoe EFI](https://github.com/miramwhr-create/MacHackvery/releases/tag/MacOS26Miramwh). **Everything has `MinKernel` 25.0.0 or 25.6.0**, so nothing applies on Sonoma (Darwin 23).
+
+**Tahoe non-monotonic patches** (`kernel`, `MinKernel = MaxKernel = 25.6.0`, Count 1). Each `Find` matches exactly once in the 25G241 and 25G332 kernels:
+
+| Patch | Find → Replace |
+|---|---|
+| `quantum_expire` | `4c39fe0f8715030000` → `4c39fe909090909090` |
+| `check_monotonic` | `4839fe7701` → `4839fe9090` |
+| `thread_unblock` | `4839c60f8770030000` → `4839c6909090909090` |
+| `block_reason1` | `4c39e60f87f9040000` → `4c39e6909090909090` |
+| `block_reason2` | `4d3ba6900400000f82c8040000` → `4d3ba690040000909090909090` |
+| `thread_dispatch` | `4c2bbb900400000f8250020000` → `4c2bbb90040000909090909090` |
+
+**OCLP patches for root patching** (miramwh applies them from Darwin 20/22; here from 25.0.0 so Sonoma doesn't change):
+
+| Patch | Identifier / Base |
+|---|---|
+| Disable Library Validation | `kernel` / `_cs_require_lv` → `b800000000c3` |
+| Disable `_csr_check` in vnode signature checks | `com.apple.driver.AppleMobileFileIntegrity` / `_vnode_check_signature` |
+| Disable APFS root hash validation | `com.apple.filesystems.apfs` / `_authenticate_root_hash` → `b800000000c3`. miramwh added it for a *root_hash mismatch* after the Polaris patch |
+
+**`Kernel > Block`, install only:** 11 `Exclude` entries (`MinKernel` 25.0.0) that keep the AMD stack out (`AMDSupport`, `AMD9500/10000Controller`, `AMDFramebuffer`, `AMDRadeonX4000/5000/6000`…) until the Polaris patch. **Disable them after the patch** ([ch. 3](03-install.md#5-drop-the-install-settings)).
+
+**What was not taken from miramwh's EFI, and why:**
+- His `iMacPro1,1` SMBIOS and the matching `agdpmod=pikera` patch: we stay on `MacPro7,1`, which Tahoe supports.
+- His `SSDT-PM.aml`: it targets an E5-1650 v2. We use ours.
+- His ACPI, USB map (`USBMapTahoe`, `USBInjectAll`) and board-specific kexts (PS2, `AHCIPortInjector`…): this board uses esctech's ACPI and `USBPorts-esc`. `AppleUSBEHCI` still ships in 26.7.2.
+- VoodooTSCSync 1.5.0: we keep 1.1, which already works here.
+
+Kexts are the same as on Sonoma. WhateverGreen doesn't load on Tahoe (`MaxKernel` 24.99.99).
 
 ## Relevant quirks
 
@@ -61,14 +94,15 @@ ACPI patches: HPET `_CRS`→`XCRS`, TMR/PIC/RTC IRQ (the classic Dortania set), 
 
 ## boot-args
 
-`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000`
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta -amd_no_dgpu_accel`
 
-This is the post-install config. **To install, add `-amd_no_dgpu_accel`.**
+This is the Tahoe **install** config. Remove `-amd_no_dgpu_accel` after the Polaris patch.
 
 | Arg | Why |
 |---|---|
 | `npci=0x3000` | Needed on X79 to get past PCI configuration |
-| `-amd_no_dgpu_accel` | **Install only.** Disables RX 580 acceleration so the installer and first boot don't hang in the driver. **Remove it after installing, together with OCLP root patches** ([see](03-install.md#remove--amd_no_dgpu_accel-after-installing)) |
+| `-amd_no_dgpu_accel` | **Install only.** Disables RX 580 acceleration so the installer and first boot don't hang in the driver. On Tahoe, remove it after the Polaris patch ([see](03-install.md#5-drop-the-install-settings)) |
+| `-amfipassbeta` | AMFIPass on macOS versions it doesn't declare (Tahoe), as in miramwh's EFI |
 | `-lilubetaall` | Kexts on undeclared macOS versions |
 | `ipc_control_port_options=0` | Root-patch compatibility |
 | `-v keepsyms=1 debug=0x100 msgbuf=1048576` | Debugging: no reboot on panic, readable symbols |

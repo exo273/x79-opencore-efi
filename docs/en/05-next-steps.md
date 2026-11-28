@@ -2,13 +2,22 @@
 
 [Español](../es/05-proximos-pasos.md) · [Index](../../README.md)
 
-- [x] **RX 580 acceleration on Sonoma:** OCLP (non-AVX2) root patches + drop `-amd_no_dgpu_accel` → Metal 2, 8 GB VRAM.
-- [x] **General slowness:** it was `UpdateBrainService` at ~280 % CPU; all automatic updates turned off ([details](06-known-issues.md#3-general-slowness-updatebrainservice)).
-- [x] **CPU at 1.2 GHz / turbo:** our own `SSDT-PM` for the E5-2650 v2 (ssdtPRGen, `plugin-type = 0`) → 3.1 GHz single-thread, ~2.9 GHz on 8 threads ([details](06-known-issues.md#5-cpu-stuck-at-12-ghz-no-turbo)).
-- [x] **"1 MHz" memory:** attempt 3 (empty slots with `Speed = 1600`) confirmed and included in the EFI.
-- [ ] **WindowServer ~60 %:** re-measure now that the CPU runs at full speed, with Safari and Hermes closed; if it doesn't drop, try an 8-bit framebuffer and the HDMI mode ([details](06-known-issues.md#4-high-windowserver)).
-- [ ] Try `CpuTSCSync` (Yaming 1.5.3, esctech's) instead of VoodooTSCSync.
-- [ ] Check that the `SSDT-PM` C3/C6 idle states work (idle power and temperature).
-- [ ] Full USB map (USBToolBox); check audio/Ethernet.
+## Tahoe 26.7.2 (25G332)
+
+- [x] Check miramwh's 6 non-monotonic patches against the 25G332 kernel (1 match each, same as 25G241).
+- [x] Tahoe EFI: Sonoma config + miramwh's patches and blocks, limited to Darwin 25.
+- [x] `nonmonotomic.sh` adapted to 25G332, no duplicates ([`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh)).
+- [ ] Back up the working Sonoma.
+- [ ] Boot Sonoma with the Tahoe EFI (pre-check).
+- [ ] Upgrade to 26.7.2 with `startosinstall`.
+- [ ] First boot on 1 core, KDK 25G332 and the `26V2` Polaris patch.
+- [ ] Drop `-amd_no_dgpu_accel` and the `Kernel > Block` entries, back to 16 threads, check Metal.
+- [ ] Measure the CPU clock (`SSDT-PM`) on Tahoe.
+- [ ] Publish the result and tell miramwh (his MacHackvery table lists EXO273's Tahoe as ⚠️ WORKING).
+
+## Still open from Sonoma
+
+- [ ] Try `CpuTSCSync` instead of VoodooTSCSync.
+- [ ] Check the `SSDT-PM` C3/C6 idle states.
+- [ ] Full USB map and check audio/Ethernet.
 - [ ] Move the EFI to the PM9A1 ESP.
-- [ ] **Tahoe 26 (25G241)** per miramwh: matching KDK (KdkSupportPkg), his 6 non-monotonic patches for 25.6.0, then the AVX2 patch.

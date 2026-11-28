@@ -50,7 +50,40 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 | `kernel` | 21.0.0 – 24.99.99 | `480000800400000f0000000000` → `…669066906690` | 2 |
 
 - **IOPCIFamily (Sonoma+)**: arregla la enumeración PCI en X79 (OCLP).
-- **Non-monotonic**: anulan el `panic("Non-monotonic time…")` de `thread_quantum_expire/thread_unblock/thread_invoke/thread_dispatch`. El TSC no queda perfecto y Monterey+ hace panic por eso. **Solo Darwin 21–24**; para Tahoe 25G241 miramwh tiene otros 6 parches fijados a 25.6.0.
+- **Non-monotonic**: anulan el `panic("Non-monotonic time…")` de `thread_quantum_expire/thread_unblock/thread_invoke/thread_dispatch`. El TSC no queda perfecto y Monterey+ hace panic por eso. **Solo Darwin 21–24**; para Tahoe están los 6 de la sección siguiente.
+
+## Lo que añade Tahoe
+
+La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la [EFI de Tahoe de miramwh](https://github.com/miramwhr-create/MacHackvery/releases/tag/MacOS26Miramwh). **Todo lleva `MinKernel` 25.0.0 o 25.6.0**, así que en Sonoma (Darwin 23) no se aplica nada.
+
+**Parches non-monotonic de Tahoe** (`kernel`, `MinKernel = MaxKernel = 25.6.0`, Count 1). Cada `Find` aparece exactamente una vez en los kernels de 25G241 y 25G332:
+
+| Parche | Find → Replace |
+|---|---|
+| `quantum_expire` | `4c39fe0f8715030000` → `4c39fe909090909090` |
+| `check_monotonic` | `4839fe7701` → `4839fe9090` |
+| `thread_unblock` | `4839c60f8770030000` → `4839c6909090909090` |
+| `block_reason1` | `4c39e60f87f9040000` → `4c39e6909090909090` |
+| `block_reason2` | `4d3ba6900400000f82c8040000` → `4d3ba690040000909090909090` |
+| `thread_dispatch` | `4c2bbb900400000f8250020000` → `4c2bbb90040000909090909090` |
+
+**Parches de OCLP para los root patches** (miramwh los aplica desde Darwin 20/22; aquí desde 25.0.0 para no cambiar Sonoma):
+
+| Parche | Identifier / Base |
+|---|---|
+| Desactivar Library Validation | `kernel` / `_cs_require_lv` → `b800000000c3` |
+| Desactivar `_csr_check` en la firma de vnodes | `com.apple.driver.AppleMobileFileIntegrity` / `_vnode_check_signature` |
+| Desactivar la validación del root hash de APFS | `com.apple.filesystems.apfs` / `_authenticate_root_hash` → `b800000000c3`. miramwh lo añadió por un *root_hash mismatch* después del parche Polaris |
+
+**`Kernel > Block`, solo para instalar:** 11 entradas `Exclude` (`MinKernel` 25.0.0) que dejan fuera la pila AMD (`AMDSupport`, `AMD9500/10000Controller`, `AMDFramebuffer`, `AMDRadeonX4000/5000/6000`…) hasta el parche Polaris. **Se desactivan después del parche** ([cap. 3](03-instalacion.md#5-quitar-la-configuración-de-instalación)).
+
+**Lo que no se tomó de la EFI de miramwh, y por qué:**
+- Su SMBIOS `iMacPro1,1` y el parche `agdpmod=pikera` asociado: aquí seguimos con `MacPro7,1`, que Tahoe soporta.
+- Su `SSDT-PM.aml`: es para un E5-1650 v2. Usamos el nuestro.
+- Su ACPI, mapa USB (`USBMapTahoe`, `USBInjectAll`) y kexts de su placa (PS2, `AHCIPortInjector`…): esta placa usa el ACPI de esctech y `USBPorts-esc`. `AppleUSBEHCI` sigue en 26.7.2.
+- VoodooTSCSync 1.5.0: se mantiene la 1.1 que ya funciona aquí.
+
+Los kexts son los mismos que en Sonoma. WhateverGreen no carga en Tahoe (`MaxKernel` 24.99.99).
 
 ## Quirks relevantes
 
@@ -61,14 +94,15 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 
 ## boot-args
 
-`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000`
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta -amd_no_dgpu_accel`
 
-Esta es la config ya instalada. **Para instalar, agrega `-amd_no_dgpu_accel`.**
+Esta es la config de **instalación** de Tahoe. Después del parche Polaris se quita `-amd_no_dgpu_accel`.
 
 | Arg | Por qué |
 |---|---|
 | `npci=0x3000` | Necesario en X79 para pasar la configuración PCI |
-| `-amd_no_dgpu_accel` | **Solo para instalar.** Desactiva la aceleración de la RX 580 para que el instalador y el primer arranque no se cuelguen en el driver. **Quitarlo después de instalar, junto con los root patches de OCLP** ([ver](03-instalacion.md#quitar--amd_no_dgpu_accel-después-de-instalar)) |
+| `-amd_no_dgpu_accel` | **Solo para instalar.** Desactiva la aceleración de la RX 580 para que el instalador y el primer arranque no se cuelguen en el driver. En Tahoe se quita después del parche Polaris ([ver](03-instalacion.md#5-quitar-la-configuración-de-instalación)) |
+| `-amfipassbeta` | AMFIPass en versiones de macOS que no declara (Tahoe), como en la EFI de miramwh |
 | `-lilubetaall` | Kexts en versiones de macOS no declaradas |
 | `ipc_control_port_options=0` | Compatibilidad con root patches |
 | `-v keepsyms=1 debug=0x100 msgbuf=1048576` | Depuración: no reiniciar en panic, símbolos legibles |

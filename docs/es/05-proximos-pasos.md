@@ -2,13 +2,22 @@
 
 [English](../en/05-next-steps.md) · [Índice](../../README.md)
 
-- [x] **Aceleración de la RX 580 en Sonoma:** root patches de OCLP (non-AVX2) + quitar `-amd_no_dgpu_accel` → Metal 2, 8 GB VRAM.
-- [x] **Lentitud general:** era `UpdateBrainService` con ~280 % de CPU; se apagaron todas las actualizaciones automáticas ([detalle](06-problemas-conocidos.md#3-lentitud-general-updatebrainservice)).
-- [x] **CPU a 1,2 GHz / turbo:** `SSDT-PM` propio para el E5-2650 v2 (ssdtPRGen, `plugin-type = 0`) → 3,1 GHz con 1 hilo, ~2,9 GHz con 8 ([detalle](06-problemas-conocidos.md#5-cpu-clavado-a-12-ghz-sin-turbo)).
-- [x] **Memoria "1 MHz":** intento 3 (ranuras vacías con `Speed = 1600`) confirmado e incluido en la EFI.
-- [ ] **WindowServer ~60 %:** volver a medir ahora que el CPU va a velocidad completa, con Safari y Hermes cerrados; si no baja, probar framebuffer de 8 bits y modo HDMI ([detalle](06-problemas-conocidos.md#4-windowserver-alto)).
-- [ ] Probar `CpuTSCSync` (Yaming 1.5.3, la de esctech) en lugar de VoodooTSCSync.
-- [ ] Comprobar que los estados de reposo C3/C6 del `SSDT-PM` funcionan (consumo y temperatura en reposo).
-- [ ] Mapa USB completo (USBToolBox) y revisar audio/Ethernet.
+## Tahoe 26.7.2 (25G332)
+
+- [x] Comprobar los 6 parches non-monotonic de miramwh contra el kernel de 25G332 (1 coincidencia cada uno, igual que en 25G241).
+- [x] EFI de Tahoe: config de Sonoma + parches y bloqueos de miramwh, limitados a Darwin 25.
+- [x] `nonmonotomic.sh` adaptado a 25G332 y sin duplicados ([`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh)).
+- [ ] Respaldo del Sonoma que funciona.
+- [ ] Arrancar Sonoma con la EFI de Tahoe (comprobación previa).
+- [ ] Actualizar a 26.7.2 con `startosinstall`.
+- [ ] Primer arranque con 1 núcleo, KDK 25G332 y parche Polaris `26V2`.
+- [ ] Quitar `-amd_no_dgpu_accel` y los `Kernel > Block`, volver a 16 hilos y medir Metal.
+- [ ] Medir la frecuencia del CPU (`SSDT-PM`) en Tahoe.
+- [ ] Publicar el resultado y avisar a miramwh (su tabla de MacHackvery marca la Tahoe de EXO273 como ⚠️ WORKING).
+
+## Pendiente de Sonoma que sigue valiendo
+
+- [ ] Probar `CpuTSCSync` en lugar de VoodooTSCSync.
+- [ ] Comprobar los estados de reposo C3/C6 del `SSDT-PM`.
+- [ ] Mapa USB completo y revisar audio/Ethernet.
 - [ ] Mover la EFI a la ESP del PM9A1.
-- [ ] **Tahoe 26 (25G241)** según miramwh: KDK correspondiente (KdkSupportPkg), sus 6 parches non-monotonic para 25.6.0, y después el parche AVX2.

@@ -1,69 +1,108 @@
-# 3. Install & post-install
+# 3. From Sonoma to Tahoe 26.7.2
 
 [Español](../es/03-instalacion.md) · [Index](../../README.md)
 
-## Prepare
-1. FAT32 USB with this repo's `EFI/`; add your SMBIOS.
-2. Sonoma recovery via `macrecovery.py` (OpenCorePkg) into `com.apple.recovery.boot/`:
-   ```bash
-   python3 macrecovery.py -b Mac-827FAC58A8FDFA22 -m 00000000000000000 download
-   ```
-   (no TTY: `script -qec "python3 ./macrecovery.py ..." /dev/null`)
-3. BIOS as in [Hardware & BIOS](01-hardware-bios.md). **Above 4G and ReBAR disabled.**
-
-## Dual boot with Linux
-The Linux ext4 root was shrunk to 130 GiB from a live USB and `p3` (`macOS`, type AF0A) was created. In Disk Utility **erase only that partition** as APFS, never the whole disk.
-
-## Install
-Install **with** `-amd_no_dgpu_accel` in boot-args (already in the EFI).
-
-Recovery → Disk Utility → install Sonoma onto `macOS`. On each reboot pick `macOS Installer` in OpenCore until it disappears.
-
-## Remove `-amd_no_dgpu_accel` after installing
+Tahoe is **not a clean install**: you upgrade a working Sonoma. This is miramwh's route ([Tahoe guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26)), adapted to this board and to **26.7.2 (25G332)** instead of 26.7.1 (25G241).
 
 > [!IMPORTANT]
-> This repo's EFI ships with `-amd_no_dgpu_accel` **on purpose**: it is the **install** configuration. With it the RX 580 runs unaccelerated. After installing, remove it **and apply OCLP root patches**.
+> You need Sonoma working with the EFI from the [`sonoma` branch](https://github.com/exo273/x79-opencore-efi/tree/sonoma) first (16 threads, acceleration, SSH). There is no way back to Sonoma without a backup.
 
-Since Ventura, Apple's AMD drivers (`AMDRadeonX4000`) use **AVX2**, which the E5-2650 v2 lacks. So on this CPU removing the flag **is not enough**: OCLP installs Monterey's (12.5, non-AVX2) Polaris drivers. Result: acceleration with **Metal 2** (not Metal 3), somewhat slower than on an AVX2 CPU.
+## Why 26.7.2 and not 26.7.1
 
-1. Boot macOS with the flag still set, open OpenCore-Patcher and apply **Post-Install Root Patch** (it detects "AMD Legacy GCN/Polaris, non-AVX2"). Reboot.
-2. In `config.plist` → `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > boot-args`, delete `-amd_no_dgpu_accel` and **keep `npci=0x3000`**.
-3. In the OpenCore picker use **Space → Reset NVRAM** once, then boot.
+miramwh's 6 non-monotonic patches were made for 25G241. They were checked against the x86_64 kernel in both builds' KDKs (both are Darwin 25.6.0, but different xnu: `…700.19~2` and `…701.48~2`):
+
+| Patch | 25G241 | 25G332 |
+|---|---|---|
+| `quantum_expire`, `check_monotonic`, `thread_unblock`, `block_reason1`, `block_reason2`, `thread_dispatch` | 1 match each | 1 match each (shifted by `0x300`) |
+| IOPCIFamily Sonoma+ (`4584e4754b`) | 2 | 2 |
+
+OpenCore matches bytes, not offsets, so the patches apply as they are. The only thing pinned to 25G241 was the check in `nonmonotomic.sh`.
+
+## 1. Prepare (on Sonoma)
+
+1. **Back up** the `macOS` volume (Time Machine or a clone to another disk) and the USB EFI.
+2. **SSH** on and a phone with Termius on the same network. During the install and the patch there is no acceleration, and the desktop may be very slow or black.
+3. **Downloads** (check the sha256):
+
+   | File | Source | sha256 |
+   |---|---|---|
+   | macOS Tahoe 26.7.2 (25G332) installer | `softwareupdate --fetch-full-installer --full-installer-version 26.7.2` (~18 GB) | — (Apple-signed) |
+   | `Kernel_Debug_Kit_26.7.2_build_25G332.dmg` | [KdkSupportPkg 25G332](https://github.com/dortania/KdkSupportPkg/releases/tag/25G332) | `9490bd9b5e16ff5cee8b7330c498d64f27a008aa91c5c70d686a00dc5978c555` |
+   | `manual.amd.polaris.patch.26V2.py` | [MacHackvery, release EVERYONE](https://github.com/miramwhr-create/MacHackvery/releases/tag/EVERYONE) | `f857807abe6b33b169a9abee4ab7d10dbc43c88838d068ada52716febff5ac26` |
+   | `Universal-Binaries.dmg` | [PatcherSupportPkg](https://github.com/dortania/PatcherSupportPkg/releases/latest) | — |
+
+   ```bash
+   cd ~/Downloads
+   curl -fLO https://github.com/miramwhr-create/MacHackvery/releases/download/EVERYONE/manual.amd.polaris.patch.26V2.py
+   curl -fLO https://github.com/dortania/KdkSupportPkg/releases/download/25G332/Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   curl -fL https://github.com/dortania/PatcherSupportPkg/releases/latest/download/Universal-Binaries.dmg -o Universal-Binaries.dmg
+   shasum -a 256 manual.amd.polaris.patch.26V2.py Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   ```
+4. Space: the installer takes ~18 GB and the upgrade needs a lot more. Keep **at least 40 GB free**.
+
+## 2. Tahoe EFI
+
+This branch's `config.plist` is the Sonoma one plus the Tahoe additions ([details](02-efi.md#what-tahoe-adds)). Everything new is limited to Darwin 25, so **Sonoma boots the same with it**, except that `-amd_no_dgpu_accel` turns its acceleration off.
+
+1. Copy `config.plist` to the USB EFI (with your SMBIOS).
+2. Boot Sonoma once with it. If it reaches the desktop, the EFI is fine.
+
+Don't run the original `nonmonotomic.sh`: the 6 patches are already in the config and the script would duplicate them (it also only accepts 25G241). For another EFI there is the adapted [`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh), which accepts 25G241 and 25G332 and doesn't duplicate.
+
+## 3. Upgrade
+
+```bash
+sudo "/Applications/Install macOS Tahoe.app/Contents/Resources/startosinstall" --agreetolicense --nointeraction
+```
+
+On every reboot pick the `macOS Installer` entry in OpenCore until it disappears. `-v` shows progress on screen.
+
+## 4. First Tahoe boot and Polaris patch
+
+As miramwh says:
+
+1. **BIOS: a single core** (in the BIOS, not with `cpus=1`). The config already has `-amd_no_dgpu_accel`.
+2. Over SSH from the phone, check the version:
+   ```bash
+   sw_vers; uname -r          # 26.7.2 / 25G332, Darwin 25.6.0
+   ```
+3. Install the KDK:
+   ```bash
+   hdiutil attach ~/Downloads/Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
+   ls /Library/Developer/KDKs/      # KDK_26.7.2_25G332.kdk
+   ```
+4. Polaris patch (macOS 26 only; needs the matching KDK, relaxed SIP `03080000` and a sealed root volume):
+   ```bash
+   sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py --check   # changes nothing
+   sudo python3 ~/Downloads/manual.amd.polaris.patch.26V2.py
+   ```
+   If it fails, the script reverts the snapshot by itself.
+
+## 5. Drop the install settings
+
+Only if the patch ended with `RESULT: completed with no errors`:
+
+1. In `config.plist`:
+   - **Boot-args:** remove `-amd_no_dgpu_accel`. **Keep `npci=0x3000` and `-amfipassbeta`.**
+   - **`Kernel > Block`:** disable (`Enabled = false`) the 11 `Tahoe install: exclude AMD stack…` entries. miramwh labels them "temporarily without the AMD stack, until the Metal patch": the patch installs `AMDRadeonX4000`, and while they are on, OpenCore excludes it.
+2. BIOS: back to **all cores** and Hyper-Threading.
+3. OpenCore: **Space → Reset NVRAM** once, then boot.
 4. Check:
    ```bash
    system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
+   sysctl -n hw.ncpu      # 16
    ```
-   Result on this machine: `Metal Support: Metal 2`, 8 GB VRAM.
 
-If it goes black or panics: Reset NVRAM, put the flag back and revert root patches from OCLP.
+## If something goes wrong
 
-> On **Tahoe**, OCLP no longer covers Polaris: miramwh's manual patch is required (`manual.amd.polaris.patch.v8.py`, macOS 26 only, needs the KDK).
+| Situation | What to do |
+|---|---|
+| Doesn't boot after the patch | Put `-amd_no_dgpu_accel` back and re-enable the `Kernel > Block` entries; over SSH: `sudo bless --mount / --bootefi --last-sealed-snapshot && sudo reboot` |
+| `Non-monotonic time` panic | Check in `opencore-*.txt` that the 6 `Tahoe 25.6.0 non-monotonic` patches applied (`success`) and that the build is 25G332 |
+| You want Sonoma back | Only by restoring the step 1 backup |
 
-## Post-install (from a phone, over SSH)
-CachyOS and macOS can't run at the same time, so the SSH client is a phone (Termius).
+## After installing
 
-```bash
-sudo systemsetup -setremotelogin on
-sudo softwareupdate --schedule off
-sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticallyInstallMacOSUpdates -bool false
-sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool false
-sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false
-sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate CriticalUpdateInstall -bool false
-sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate ConfigDataInstall -bool false
-```
-
-> **Important:** `--schedule off` alone isn't enough. With automatic checking on, `com.apple.MobileSoftwareUpdate.UpdateBrainService` can sit at ~280 % CPU for hours and the whole system feels slow (see [known issues](06-known-issues.md#3-general-slowness-updatebrainservice)). Also turn everything off in **Settings > General > Software Update > Automatic Updates**, and check that `softwareupdate --schedule` says *turned off*.
-
-Data miramwh asks for to build the Tahoe config:
-```bash
-ioreg -p IODeviceTree -w0 | grep -E "SCK0|C00[0-9A-B]|CPU[0-9]|PR0" | head -30
-system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
-sysctl -n hw.ncpu
-```
-
-## Check the CPU clock
-
-If the system feels slow even with GPU acceleration, measure the real CPU clock. Without an `SSDT-PM` for your exact CPU it stays at ~1.2 GHz. How to measure it and generate the table: [issue 5](06-known-issues.md#5-cpu-stuck-at-12-ghz-no-turbo).
-
-## Moving the EFI to the NVMe
-Copy `EFI/OC` into the PM9A1 ESP (`nvme0n1p1`) **without overwriting** `EFI/BOOT` or the Linux boot manager; add a boot entry. While debugging, keep booting from the USB.
+- Turn automatic updates off again (commands in [chapter 3 of the `sonoma` branch](https://github.com/exo273/x79-opencore-efi/blob/sonoma/docs/en/03-install.md#post-install-from-a-phone-over-ssh)). An update to another build leaves the 25.6.0-pinned patches behind.
+- Measure the CPU clock ([issue 5](06-known-issues.md#5-cpu-stuck-at-12-ghz-no-turbo)): the `SSDT-PM` should still give ~3.1 GHz single-thread.
