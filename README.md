@@ -11,7 +11,7 @@ This branch is just an index: **each macOS version has its own branch** with the
 | Rama / Branch | macOS | Estado / Status |
 |---|---|---|
 | [**`sonoma`**](https://github.com/exo273/x79-opencore-efi/tree/sonoma) | 14.8.9 (Darwin 23) | ✅ Instalado, 16 hilos, USB, SSH, aceleración Metal 2 (OCLP), turbo del CPU (SSDT-PM) / Installed, 16 threads, USB, SSH, Metal 2 acceleration (OCLP), CPU turbo (SSDT-PM) |
-| `tahoe` | 26 (Darwin 25) | ⏳ En preparación / In progress |
+| [**`tahoe`**](https://github.com/exo273/x79-opencore-efi/tree/tahoe) | 26.7.2 (25G332, Darwin 25) | ⚠️ EFI y guía listas, actualización sin probar / EFI and guide ready, upgrade not tested yet |
 
 ## Hardware
 
@@ -40,14 +40,14 @@ El detalle de cada arreglo está en la documentación de cada rama. / Each branc
 ## Ruta / Route
 
 ```
-Sonoma 14  ──►  Tahoe 26 (25G241)  ──►  parche Polaris / Polaris patch (Metal)
+Sonoma 14  ──►  Tahoe 26.7.2 (25G332)  ──►  parche Polaris / Polaris patch (Metal)
 ```
 
 ## Créditos / Credits
 
-- **miramwh** — parches non-monotonic e IOPCIFamily, ruta a Tahoe, parche Polaris / non-monotonic & IOPCIFamily patches, Tahoe route, Polaris patch ([hhhhh](https://github.com/miramwhr-create/hhhhh/releases))
+- **miramwh** — parches non-monotonic e IOPCIFamily, ruta a Tahoe, parche Polaris / non-monotonic & IOPCIFamily patches, Tahoe route, Polaris patch ([MacHackvery](https://github.com/miramwhr-create/MacHackvery))
 - **esctech** — ACPI y mapa USB de la misma placa / ACPI & USB map for the same board ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh))
-- **Acidanthera**, **Dortania**, **RattletraPM** — OpenCore, kexts, guías / OpenCore, kexts, guides
+- **Acidanthera**, **Dortania**, **RattletraPM**, **Piker-Alpha** — OpenCore, kexts, guías, KDK, ssdtPRGen / OpenCore, kexts, guides, KDKs, ssdtPRGen
 
 > [!WARNING]
 > Las EFI son para *este* equipo y van sin SMBIOS: genera tu propio serial/MLB/UUID/ROM.
