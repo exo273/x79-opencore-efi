@@ -4,7 +4,7 @@
 
 | # | Problema | Estado |
 |---|---|---|
-| 1 | Sin aceleración gráfica en la RX 580 (OCLP no la habilita) | ❌ Pendiente, ver [próximos pasos](05-proximos-pasos.md) |
+| 1 | RX 580 solo con Metal 2 (drivers de Monterey vía OCLP, CPU sin AVX2), se siente lenta | ⚠️ Funciona; rendimiento por investigar |
 | 2 | "Información > Memoria" muestra ranuras inconsistentes y aviso de configuración no recomendada | 🧪 Arreglo en prueba |
 
 ## 2. Memoria en "Acerca de este Mac"
@@ -20,5 +20,7 @@ DIMM 3  = 8192 MB    DIMM 5  = 8192 MB
 DIMM 8  = 8192 MB    DIMM 10 = 8192 MB
 DIMM 1, 2, 4, 6, 7, 9, 11, 12 = vacías (Size 0)
 ```
+
+**Resultado del primer intento (ranuras vacías con `Size = 0`):** ahora sí muestra 12 ranuras y 4 módulos, pero aparece *"Tu Mac tiene más memoria que el límite máximo… solo se usará un módulo"*. macOS necesita que **las 12 ranuras tengan un dispositivo**: según Dortania, las vacías van con `Size = 1` y `Speed = 1` (y `PartNumber/SerialNumber = EmptyDIMM`). Segundo intento en prueba.
 
 Alternativa: `CustomMemory = false` (macOS no muestra la pestaña Memoria).

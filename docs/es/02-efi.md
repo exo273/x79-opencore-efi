@@ -64,7 +64,7 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 | Arg | Por qué |
 |---|---|
 | `npci=0x3000` | Necesario en X79 para pasar la configuración PCI |
-| `-amd_no_dgpu_accel` | **Solo para instalar.** Desactiva la aceleración de la RX 580 para que el instalador y el primer arranque no se cuelguen en el driver. **Quitarlo después de instalar** ([ver](03-instalacion.md#quitar--amd_no_dgpu_accel-después-de-instalar)) |
+| `-amd_no_dgpu_accel` | **Solo para instalar.** Desactiva la aceleración de la RX 580 para que el instalador y el primer arranque no se cuelguen en el driver. **Quitarlo después de instalar, junto con los root patches de OCLP** ([ver](03-instalacion.md#quitar--amd_no_dgpu_accel-después-de-instalar)) |
 | `-lilubetaall` | Kexts en versiones de macOS no declaradas |
 | `ipc_control_port_options=0` | Compatibilidad con root patches |
 | `-v keepsyms=1 debug=0x100 msgbuf=1048576` | Depuración: no reiniciar en panic, símbolos legibles |

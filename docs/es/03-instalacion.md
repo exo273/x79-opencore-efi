@@ -22,23 +22,22 @@ Recovery → Utilidad de Discos → instalar Sonoma en `macOS`. Reinicios: elegi
 ## Quitar `-amd_no_dgpu_accel` después de instalar
 
 > [!IMPORTANT]
-> La EFI de este repo trae `-amd_no_dgpu_accel` **a propósito**: es la configuración para **instalar**. Con ella la RX 580 funciona sin aceleración (sin Metal, VRAM mínima). Una vez instalado macOS hay que quitarla.
+> La EFI de este repo trae `-amd_no_dgpu_accel` **a propósito**: es la configuración para **instalar**. Con ella la RX 580 funciona sin aceleración. Después de instalar se quita **y se aplican los root patches de OCLP**.
 
-En Sonoma la RX 580 (Polaris) usa los drivers **nativos** de Apple (`AMDRadeonX4000`); no necesita root patches de OCLP, aunque la CPU no tenga AVX2.
+Desde Ventura, los drivers AMD de Apple (`AMDRadeonX4000`) usan **AVX2**, y el E5-2650 v2 no lo tiene. Por eso, en esta CPU, quitar el flag **no basta**: OCLP instala los drivers Polaris de Monterey (12.5, sin AVX2). Resultado: aceleración con **Metal 2** (no Metal 3) y algo más lenta que en una CPU con AVX2.
 
-1. **Si aplicaste root patches de OCLP**, primero entra a macOS (todavía con el flag) y en OpenCore-Patcher usa **Post-Install Root Patch → Revert Root Patches**. Desactiva también el parcheo automático. Reinicia.
+1. Entra a macOS con el flag puesto, abre OpenCore-Patcher y aplica **Post-Install Root Patch** (detecta "AMD Legacy GCN/Polaris, non-AVX2"). Reinicia.
 2. En `config.plist` → `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > boot-args`, borra `-amd_no_dgpu_accel` y **deja `npci=0x3000`**.
-3. Arranca, y en el selector de OpenCore usa **Espacio → Reset NVRAM** una vez, para que no se reutilicen los boot-args viejos.
+3. En el selector de OpenCore usa **Espacio → Reset NVRAM** una vez y arranca.
 4. Comprueba:
    ```bash
    system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
-   kextstat | grep -i AMDRadeonX4000
    ```
-   Debe decir Metal 3 y 8 GB de VRAM.
+   Resultado en este equipo: `Metal Support: Metal 2`, VRAM 8 GB.
 
-Si queda en negro o da panic: Reset NVRAM, vuelve a poner el flag y revisa los root patches.
+Si queda en negro o da panic: Reset NVRAM, vuelve a poner el flag y revierte los root patches desde OCLP.
 
-> En **Tahoe** es distinto: Apple quitó los drivers de Polaris y hace falta el parche manual de miramwh (`manual.amd.polaris.patch.v8.py`, solo macOS 26, requiere KDK).
+> En **Tahoe**, OCLP ya no cubre Polaris: hace falta el parche manual de miramwh (`manual.amd.polaris.patch.v8.py`, solo macOS 26, requiere KDK).
 
 ## Post-instalación (desde el teléfono, por SSH)
 CachyOS y macOS no corren a la vez, así que el cliente SSH es el teléfono (Termius).

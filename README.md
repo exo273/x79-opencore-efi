@@ -15,7 +15,7 @@
 | ✅ | Instalación de Sonoma en el NVMe PM9A1 (dual boot con Linux) | Sonoma installed on the PM9A1 NVMe (dual boot with Linux) |
 | ✅ | USB 2.0 (teclado, mouse, almacenamiento) | USB 2.0 (keyboard, mouse, storage) |
 | ✅ | SSH, actualizaciones automáticas desactivadas | SSH, automatic updates disabled |
-| ❌ | **Aceleración gráfica RX 580** (OCLP no la habilita) | **RX 580 graphics acceleration** (OCLP does not enable it) |
+| ⚠️ | Aceleración RX 580 con OCLP: **Metal 2**, algo lenta | RX 580 acceleration via OCLP: **Metal 2**, somewhat slow |
 | ⏳ | Tahoe 26 (ruta de miramwh) | Tahoe 26 (miramwh's route) |
 
 ## Documentación / Documentation
@@ -37,8 +37,8 @@
    *`Non-monotonic time` panic* → miramwh's non-monotonic kernel patches.
 3. **Cuelgue en `[ PCI configuration begin ]`** → ACPI de esctech (DSDT de stock con IDs de CPU secuenciales, SSDT-UNC) + **Above 4G Decoding y ReBAR desactivados** + `npci=0x3000`.
    *Hang at PCI configuration* → esctech's ACPI + **Above 4G & ReBAR off** + `npci=0x3000`.
-4. **Instalar con `-amd_no_dgpu_accel` y quitarlo después** (sin root patches de OCLP en Sonoma).
-   *Install with `-amd_no_dgpu_accel`, remove it afterwards* (no OCLP root patches on Sonoma).
+4. **Instalar con `-amd_no_dgpu_accel`; después, root patches de OCLP y quitar el flag** → aceleración Metal 2 (CPU sin AVX2).
+   *Install with `-amd_no_dgpu_accel`; then OCLP root patches and drop the flag* → Metal 2 acceleration (non-AVX2 CPU).
 5. **Sin teclado/mouse** → mapa USB `USBPorts-esc.kext` para los controladores `EH01/EH02`.
    *No keyboard/mouse* → `USBPorts-esc.kext` USB map for `EH01/EH02`.
 

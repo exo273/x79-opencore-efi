@@ -2,7 +2,8 @@
 
 [English](../en/05-next-steps.md) · [Índice](../../README.md)
 
-- [ ] **Aceleración de la RX 580 en Sonoma:** quitar `-amd_no_dgpu_accel` tras instalar y no usar root patches de OCLP ([pasos](03-instalacion.md#quitar--amd_no_dgpu_accel-después-de-instalar)). Tarjeta confirmada como Polaris 2304 SP (36 CU). *En prueba.*
+- [x] **Aceleración de la RX 580 en Sonoma:** root patches de OCLP (non-AVX2) + quitar `-amd_no_dgpu_accel` → Metal 2, 8 GB VRAM.
+- [ ] **Rendimiento gráfico:** Metal 2 se siente lento. Investigar (resolución/HiDPI, `agdpmod=pikera`, SMBIOS, perfil de energía de la GPU, Metal 3 vía el parche de miramwh en Tahoe).
 - [ ] Probar `CpuTSCSync` (Yaming 1.5.3, la de esctech) en lugar de VoodooTSCSync.
 - [ ] Generar `SSDT-PM` para el E5-2650 v2 (gestión de energía/turbo).
 - [ ] Mapa USB completo (USBToolBox) y revisar audio/Ethernet.

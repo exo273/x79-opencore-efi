@@ -22,23 +22,22 @@ Recovery → Disk Utility → install Sonoma onto `macOS`. On each reboot pick `
 ## Remove `-amd_no_dgpu_accel` after installing
 
 > [!IMPORTANT]
-> This repo's EFI ships with `-amd_no_dgpu_accel` **on purpose**: it is the **install** configuration. With it the RX 580 runs unaccelerated (no Metal, minimal VRAM). Remove it once macOS is installed.
+> This repo's EFI ships with `-amd_no_dgpu_accel` **on purpose**: it is the **install** configuration. With it the RX 580 runs unaccelerated. After installing, remove it **and apply OCLP root patches**.
 
-On Sonoma the RX 580 (Polaris) uses Apple's **native** drivers (`AMDRadeonX4000`); it does not need OCLP root patches, even on a non-AVX2 CPU.
+Since Ventura, Apple's AMD drivers (`AMDRadeonX4000`) use **AVX2**, which the E5-2650 v2 lacks. So on this CPU removing the flag **is not enough**: OCLP installs Monterey's (12.5, non-AVX2) Polaris drivers. Result: acceleration with **Metal 2** (not Metal 3), somewhat slower than on an AVX2 CPU.
 
-1. **If you applied OCLP root patches**, first boot macOS (still with the flag) and in OpenCore-Patcher use **Post-Install Root Patch → Revert Root Patches**. Also disable automatic patching. Reboot.
+1. Boot macOS with the flag still set, open OpenCore-Patcher and apply **Post-Install Root Patch** (it detects "AMD Legacy GCN/Polaris, non-AVX2"). Reboot.
 2. In `config.plist` → `NVRAM > Add > 7C436110-AB2A-4BBB-A880-FE41995C9F82 > boot-args`, delete `-amd_no_dgpu_accel` and **keep `npci=0x3000`**.
-3. Boot, and in the OpenCore picker use **Space → Reset NVRAM** once so the old boot-args aren't reused.
+3. In the OpenCore picker use **Space → Reset NVRAM** once, then boot.
 4. Check:
    ```bash
    system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
-   kextstat | grep -i AMDRadeonX4000
    ```
-   It should report Metal 3 and 8 GB of VRAM.
+   Result on this machine: `Metal Support: Metal 2`, 8 GB VRAM.
 
-If it goes black or panics: Reset NVRAM, put the flag back, and check for root patches.
+If it goes black or panics: Reset NVRAM, put the flag back and revert root patches from OCLP.
 
-> **Tahoe** is different: Apple removed the Polaris drivers, so miramwh's manual patch is required (`manual.amd.polaris.patch.v8.py`, macOS 26 only, needs the KDK).
+> On **Tahoe**, OCLP no longer covers Polaris: miramwh's manual patch is required (`manual.amd.polaris.patch.v8.py`, macOS 26 only, needs the KDK).
 
 ## Post-install (from a phone, over SSH)
 CachyOS and macOS can't run at the same time, so the SSH client is a phone (Termius).

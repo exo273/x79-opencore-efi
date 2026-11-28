@@ -4,7 +4,7 @@
 
 | # | Issue | Status |
 |---|---|---|
-| 1 | No RX 580 graphics acceleration (OCLP doesn't enable it) | ❌ Open, see [next steps](05-next-steps.md) |
+| 1 | RX 580 only Metal 2 (Monterey drivers via OCLP, non-AVX2 CPU), feels slow | ⚠️ Works; performance to investigate |
 | 2 | "About > Memory" shows inconsistent slots and a "not recommended configuration" warning | 🧪 Fix under test |
 
 ## 2. Memory in "About This Mac"
@@ -20,5 +20,7 @@ DIMM 3  = 8192 MB    DIMM 5  = 8192 MB
 DIMM 8  = 8192 MB    DIMM 10 = 8192 MB
 DIMM 1, 2, 4, 6, 7, 9, 11, 12 = empty (Size 0)
 ```
+
+**First attempt result (empty slots with `Size = 0`):** it now shows 12 slots and 4 modules, but says *"Your Mac has more memory than the maximum limit… only one module will be used"*. macOS needs **a device in all 12 slots**: per Dortania, empty ones get `Size = 1` and `Speed = 1` (and `PartNumber/SerialNumber = EmptyDIMM`). Second attempt under test.
 
 Alternative: `CustomMemory = false` (macOS hides the Memory tab).
