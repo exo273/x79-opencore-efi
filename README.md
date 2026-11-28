@@ -43,7 +43,6 @@
 
 ```
 EFI/                     OpenCore 1.0.7 (DEBUG) — copiar a la ESP / copy to the ESP
-ACPI-disassembled/       .dsl de las tablas usadas / disassembled tables in use
 docs/es, docs/en         documentación / documentation
 ```
 
@@ -53,4 +52,4 @@ docs/es, docs/en         documentación / documentation
 - **esctech** — ACPI y mapa USB de la misma placa ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
 - **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP), **RattletraPM** (VoodooTSCSync).
 
-Rama `main` = estado anterior (panic en `AppleACPICPU`). / Branch `main` = previous state (`AppleACPICPU` panic).
+Rama `main` = índice del proyecto. / Branch `main` = project index.
