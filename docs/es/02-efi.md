@@ -56,7 +56,7 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 
 La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la [EFI de Tahoe de miramwh](https://github.com/miramwhr-create/MacHackvery/releases/tag/MacOS26Miramwh). **Todo lleva `MinKernel` 25.0.0 o 25.6.0**, así que en Sonoma (Darwin 23) no se aplica nada.
 
-**Parches non-monotonic de Tahoe** (`kernel`, `MinKernel = MaxKernel = 25.6.0`, Count 1). Cada `Find` aparece exactamente una vez en los kernels de 25G241 y 25G332:
+**Parches non-monotonic de Tahoe** (`kernel`, `MinKernel = MaxKernel = 25.6.0`, Count 1). Cada `Find` aparece exactamente una vez en los kernels de 25G241, 25G332 y 25G342:
 
 | Parche | Find → Replace |
 |---|---|
@@ -80,7 +80,7 @@ La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la 
 **Lo que no se tomó de la EFI de miramwh, y por qué:**
 - Su SMBIOS `iMacPro1,1` y el parche `agdpmod=pikera` asociado: aquí seguimos con `MacPro7,1`, que Tahoe soporta.
 - Su `SSDT-PM.aml`: es para un E5-1650 v2. Usamos el nuestro.
-- Su ACPI, mapa USB (`USBMapTahoe`, `USBInjectAll`) y kexts de su placa (PS2, `AHCIPortInjector`…): esta placa usa el ACPI de esctech y `USBPorts-esc`. `AppleUSBEHCI` sigue en 26.7.2.
+- Su ACPI, mapa USB (`USBMapTahoe`, `USBInjectAll`) y kexts de su placa (PS2, `AHCIPortInjector`…): esta placa usa el ACPI de esctech y `USBPorts-esc`. `AppleUSBEHCI` sigue en 26.7.3.
 - VoodooTSCSync 1.5.0: se mantiene la 1.1 que ya funciona aquí.
 
 Los kexts son los mismos que en Sonoma. WhateverGreen no carga en Tahoe (`MaxKernel` 24.99.99).

@@ -1,7 +1,7 @@
 # X79 OpenCore EFI — Machinist X79 S7 · Xeon E5-2650 v2 · RX 580
 
-**Rama `tahoe` · macOS Tahoe 26.7.2 (25G332, Darwin 25.6.0) — ⚠️ en preparación: EFI lista, actualización sin probar todavía.**
-**Branch `tahoe` · macOS Tahoe 26.7.2 (25G332, Darwin 25.6.0) — ⚠️ in progress: EFI ready, upgrade not tested yet.**
+**Rama `tahoe` · macOS Tahoe 26.7.3 (25G342, Darwin 25.6.0) — ⚠️ en preparación: EFI lista, actualización sin probar todavía.**
+**Branch `tahoe` · macOS Tahoe 26.7.3 (25G342, Darwin 25.6.0) — ⚠️ in progress: EFI ready, upgrade not tested yet.**
 
 > [!WARNING]
 > **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`). La `config.plist` es la de **instalación** (`-amd_no_dgpu_accel` y `Kernel > Block` de AMD activos); después del parche Polaris hay que quitarlos ([cap. 3](docs/es/03-instalacion.md#5-quitar-la-configuración-de-instalación)).
@@ -10,18 +10,18 @@
 ## Ruta / Route
 
 ```
-Sonoma 14.8.9 (rama sonoma)  ──►  startosinstall 26.7.2 (25G332)  ──►  1 núcleo + KDK + parche Polaris 26V2  ──►  16 hilos, Metal
-Sonoma 14.8.9 (sonoma branch) ──►  startosinstall 26.7.2 (25G332)  ──►  1 core + KDK + Polaris patch 26V2    ──►  16 threads, Metal
+Sonoma 14.8.9 (rama sonoma)  ──►  startosinstall 26.7.3 (25G342)  ──►  1 núcleo + KDK + parche Polaris 26V2  ──►  16 hilos, Metal
+Sonoma 14.8.9 (sonoma branch) ──►  startosinstall 26.7.3 (25G342)  ──►  1 core + KDK + Polaris patch 26V2    ──►  16 threads, Metal
 ```
 
 ## Estado / Status
 
 | | ES | EN |
 |---|---|---|
-| ✅ | 6 parches non-monotonic de miramwh comprobados contra el kernel de 25G332 (1 coincidencia cada uno) | miramwh's 6 non-monotonic patches checked against the 25G332 kernel (1 match each) |
+| ✅ | 6 parches non-monotonic de miramwh comprobados contra el kernel de 25G342 (1 coincidencia cada uno) | miramwh's 6 non-monotonic patches checked against the 25G342 kernel (1 match each) |
 | ✅ | EFI = la de Sonoma que funciona + lo de Tahoe, limitado a Darwin 25 | EFI = the working Sonoma one + Tahoe additions, limited to Darwin 25 |
-| ✅ | USB EHCI: `AppleUSBEHCI` sigue en Tahoe 26.7.2 | EHCI USB: `AppleUSBEHCI` still ships in Tahoe 26.7.2 |
-| ⏳ | Actualización a 26.7.2 | Upgrade to 26.7.2 |
+| ✅ | USB EHCI: `AppleUSBEHCI` sigue en Tahoe 26.7.3 | EHCI USB: `AppleUSBEHCI` still ships in Tahoe 26.7.3 |
+| ⏳ | Actualización a 26.7.3 | Upgrade to 26.7.3 |
 | ⏳ | Parche Polaris (Metal) | Polaris patch (Metal) |
 
 ## Documentación / Documentation
@@ -30,12 +30,12 @@ Sonoma 14.8.9 (sonoma branch) ──►  startosinstall 26.7.2 (25G332)  ──�
 |---|---|
 | [1. Hardware y BIOS](docs/es/01-hardware-bios.md) | [1. Hardware & BIOS](docs/en/01-hardware-bios.md) |
 | [2. La EFI explicada](docs/es/02-efi.md) | [2. The EFI explained](docs/en/02-efi.md) |
-| [3. De Sonoma a Tahoe 26.7.2](docs/es/03-instalacion.md) | [3. From Sonoma to Tahoe 26.7.2](docs/en/03-install.md) |
+| [3. De Sonoma a Tahoe 26.7.3](docs/es/03-instalacion.md) | [3. From Sonoma to Tahoe 26.7.3](docs/en/03-install.md) |
 | [4. Diagnóstico: de panic a escritorio](docs/es/04-diagnostico.md) | [4. Troubleshooting: from panic to desktop](docs/en/04-troubleshooting.md) |
 | [5. Próximos pasos](docs/es/05-proximos-pasos.md) | [5. Next steps](docs/en/05-next-steps.md) |
 | [6. Problemas conocidos](docs/es/06-problemas-conocidos.md) | [6. Known issues](docs/en/06-known-issues.md) |
 
-Script: [`docs/scripts/nonmonotomic-tahoe.sh`](docs/scripts/nonmonotomic-tahoe.sh) — el `nonmonotomic.sh` de miramwh adaptado a 25G332, sin duplicar parches (esta EFI ya los trae). / miramwh's `nonmonotomic.sh` adapted to 25G332, without duplicating patches (this EFI already has them).
+Script: [`docs/scripts/nonmonotomic-tahoe.sh`](docs/scripts/nonmonotomic-tahoe.sh) — el `nonmonotomic.sh` de miramwh adaptado a 25G342, sin duplicar parches (esta EFI ya los trae). / miramwh's `nonmonotomic.sh` adapted to 25G342, without duplicating patches (this EFI already has them).
 
 ## Estructura / Layout
 

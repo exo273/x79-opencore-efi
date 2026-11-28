@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tahoe non-monotonic kernel patches by miramwh (MacHackvery, release EVERYONE: nonmonotomic.sh).
-# Adapted by exo273: also accepts 25G332 (26.7.2) and skips patches already present in config.plist.
-# The Find bytes match exactly once in the 25G241 and 25G332 kernels (checked against the KDKs).
+# Adapted by exo273: also accepts 25G332 (26.7.2) and 25G342 (26.7.3) and skips patches already present in config.plist.
+# The Find bytes match exactly once in the 25G241, 25G332 and 25G342 kernels (checked against the KDKs).
 # The EFI in this branch already carries these 6 patches: you only need this script for another EFI.
 sudo bash <<'EOF'
 set -e
@@ -37,8 +37,8 @@ echo "OpenCore config: $P"
 }
 
 case "$OS" in
-    25G241|25G332) ;;
-    *) echo "Unsupported macOS build: $OS (only 25G241 / 25G332)"; exit 1 ;;
+    25G241|25G332|25G342) ;;
+    *) echo "Unsupported macOS build: $OS (only 25G241 / 25G332 / 25G342)"; exit 1 ;;
 esac
 
 cp "$P" "$P.bak-nonmono"

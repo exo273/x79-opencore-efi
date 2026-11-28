@@ -1,20 +1,20 @@
-# 3. From Sonoma to Tahoe 26.7.2
+# 3. From Sonoma to Tahoe 26.7.3
 
 [Español](../es/03-instalacion.md) · [Index](../../README.md)
 
-Tahoe is **not a clean install**: you upgrade a working Sonoma. This is miramwh's route ([Tahoe guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26)), adapted to this board and to **26.7.2 (25G332)** instead of 26.7.1 (25G241).
+Tahoe is **not a clean install**: you upgrade a working Sonoma. This is miramwh's route ([Tahoe guide](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26)), adapted to this board and to **26.7.3 (25G342)** instead of 26.7.1 (25G241).
 
 > [!IMPORTANT]
 > You need Sonoma working with the EFI from the [`sonoma` branch](https://github.com/exo273/x79-opencore-efi/tree/sonoma) first (16 threads, acceleration, SSH). There is no way back to Sonoma without a backup.
 
-## Why 26.7.2 and not 26.7.1
+## Patch compatibility on 26.7.3
 
-miramwh's 6 non-monotonic patches were made for 25G241. They were checked against the x86_64 kernel in both builds' KDKs (both are Darwin 25.6.0, but different xnu: `…700.19~2` and `…701.48~2`):
+miramwh's 6 non-monotonic patches were made for 25G241. They were checked against the x86_64 kernels in the KDKs for 25G241, 25G332 and 25G342 (all Darwin 25.6.0). The 25G342 kernel and IOPCIFamily binary are byte-for-byte identical to 25G332; 25G241 uses a different xnu (`…700.19~2` vs `…701.48~2`):
 
-| Patch | 25G241 | 25G332 |
-|---|---|---|
-| `quantum_expire`, `check_monotonic`, `thread_unblock`, `block_reason1`, `block_reason2`, `thread_dispatch` | 1 match each | 1 match each (shifted by `0x300`) |
-| IOPCIFamily Sonoma+ (`4584e4754b`) | 2 | 2 |
+| Patch | 25G241 | 25G332 | 25G342 |
+|---|---|---|---|
+| `quantum_expire`, `check_monotonic`, `thread_unblock`, `block_reason1`, `block_reason2`, `thread_dispatch` | 1 match each | 1 match each (shifted by `0x300`) | 1 match each (same as 25G332) |
+| IOPCIFamily Sonoma+ (`4584e4754b`) | 2 | 2 | 2 |
 
 OpenCore matches bytes, not offsets, so the patches apply as they are. The only thing pinned to 25G241 was the check in `nonmonotomic.sh`.
 
@@ -26,17 +26,17 @@ OpenCore matches bytes, not offsets, so the patches apply as they are. The only 
 
    | File | Source | sha256 |
    |---|---|---|
-   | macOS Tahoe 26.7.2 (25G332) installer | `softwareupdate --fetch-full-installer --full-installer-version 26.7.2` (~18 GB) | — (Apple-signed) |
-   | `Kernel_Debug_Kit_26.7.2_build_25G332.dmg` | [KdkSupportPkg 25G332](https://github.com/dortania/KdkSupportPkg/releases/tag/25G332) | `9490bd9b5e16ff5cee8b7330c498d64f27a008aa91c5c70d686a00dc5978c555` |
+   | macOS Tahoe 26.7.3 (25G342) installer | `softwareupdate --fetch-full-installer --full-installer-version 26.7.3` (~18 GB) | — (Apple-signed) |
+   | `Kernel_Debug_Kit_26.7.3_build_25G342.dmg` | [KdkSupportPkg 25G342](https://github.com/dortania/KdkSupportPkg/releases/tag/25G342) | `219f27c7e039b6ab3426496e0d5852d55a31d00b3d3984d855cba04377c5dba0` |
    | `manual.amd.polaris.patch.26V2.py` | [MacHackvery, release EVERYONE](https://github.com/miramwhr-create/MacHackvery/releases/tag/EVERYONE) | `f857807abe6b33b169a9abee4ab7d10dbc43c88838d068ada52716febff5ac26` |
    | `Universal-Binaries.dmg` | [PatcherSupportPkg](https://github.com/dortania/PatcherSupportPkg/releases/latest) | — |
 
    ```bash
    cd ~/Downloads
    curl -fLO https://github.com/miramwhr-create/MacHackvery/releases/download/EVERYONE/manual.amd.polaris.patch.26V2.py
-   curl -fLO https://github.com/dortania/KdkSupportPkg/releases/download/25G332/Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   curl -fLO https://github.com/dortania/KdkSupportPkg/releases/download/25G342/Kernel_Debug_Kit_26.7.3_build_25G342.dmg
    curl -fL https://github.com/dortania/PatcherSupportPkg/releases/latest/download/Universal-Binaries.dmg -o Universal-Binaries.dmg
-   shasum -a 256 manual.amd.polaris.patch.26V2.py Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   shasum -a 256 manual.amd.polaris.patch.26V2.py Kernel_Debug_Kit_26.7.3_build_25G342.dmg
    ```
 4. Space: the installer takes ~18 GB and the upgrade needs a lot more. Keep **at least 40 GB free**.
 
@@ -47,7 +47,7 @@ This branch's `config.plist` is the Sonoma one plus the Tahoe additions ([detail
 1. Copy `config.plist` to the USB EFI (with your SMBIOS).
 2. Boot Sonoma once with it. If it reaches the desktop, the EFI is fine.
 
-Don't run the original `nonmonotomic.sh`: the 6 patches are already in the config and the script would duplicate them (it also only accepts 25G241). For another EFI there is the adapted [`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh), which accepts 25G241 and 25G332 and doesn't duplicate.
+Don't run the original `nonmonotomic.sh`: the 6 patches are already in the config and the script would duplicate them (it also only accepts 25G241). For another EFI there is the adapted [`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh), which accepts 25G241, 25G332 and 25G342 and doesn't duplicate.
 
 ## 3. Upgrade
 
@@ -64,13 +64,13 @@ As miramwh says:
 1. **BIOS: a single core** (in the BIOS, not with `cpus=1`). The config already has `-amd_no_dgpu_accel`.
 2. Over SSH from the phone, check the version:
    ```bash
-   sw_vers; uname -r          # 26.7.2 / 25G332, Darwin 25.6.0
+   sw_vers; uname -r          # 26.7.3 / 25G342, Darwin 25.6.0
    ```
 3. Install the KDK:
    ```bash
-   hdiutil attach ~/Downloads/Kernel_Debug_Kit_26.7.2_build_25G332.dmg
+   hdiutil attach ~/Downloads/Kernel_Debug_Kit_26.7.3_build_25G342.dmg
    sudo installer -pkg "/Volumes/Kernel Debug Kit/KernelDebugKit.pkg" -target /
-   ls /Library/Developer/KDKs/      # KDK_26.7.2_25G332.kdk
+   ls /Library/Developer/KDKs/      # KDK_26.7.3_25G342.kdk
    ```
 4. Polaris patch (macOS 26 only; needs the matching KDK, relaxed SIP `03080000` and a sealed root volume):
    ```bash
@@ -99,7 +99,7 @@ Only if the patch ended with `RESULT: completed with no errors`:
 | Situation | What to do |
 |---|---|
 | Doesn't boot after the patch | Put `-amd_no_dgpu_accel` back and re-enable the `Kernel > Block` entries; over SSH: `sudo bless --mount / --bootefi --last-sealed-snapshot && sudo reboot` |
-| `Non-monotonic time` panic | Check in `opencore-*.txt` that the 6 `Tahoe 25.6.0 non-monotonic` patches applied (`success`) and that the build is 25G332 |
+| `Non-monotonic time` panic | Check in `opencore-*.txt` that the 6 `Tahoe 25.6.0 non-monotonic` patches applied (`success`) and that the build is 25G342 |
 | You want Sonoma back | Only by restoring the step 1 backup |
 
 ## After installing
