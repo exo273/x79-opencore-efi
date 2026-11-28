@@ -61,5 +61,9 @@ system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
 sysctl -n hw.ncpu
 ```
 
+## Check the CPU clock
+
+If the system feels slow even with GPU acceleration, measure the real CPU clock. Without an `SSDT-PM` for your exact CPU it stays at ~1.2 GHz. How to measure it and generate the table: [issue 5](06-known-issues.md#5-cpu-stuck-at-12-ghz-no-turbo).
+
 ## Moving the EFI to the NVMe
 Copy `EFI/OC` into the PM9A1 ESP (`nvme0n1p1`) **without overwriting** `EFI/BOOT` or the Linux boot manager; add a boot entry. While debugging, keep booting from the USB.

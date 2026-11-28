@@ -13,9 +13,11 @@ OpenCore **1.0.7 DEBUG** (deja `opencore-*.txt` en la raíz del USB). Validada c
 |---|---|
 | `esc-DSDT.aml` | DSDT de **stock de esta placa** con dos cambios: IDs de procesador secuenciales (`C010`=0x10, …; el original salta a 0x80) y ventana **MMIOH en cero** |
 | `esc-SSDT-UNC.aml` | Desactiva los dispositivos *uncore* que rompen `IOPCIFamily`/`AppleACPIPlatform` desde Big Sur en X79 |
-| `esc-SSDT-PLUG.aml` | `plugin-type` en `\_SB.SCK0.C000` |
 | `esc-SSDT-EC.aml` | EC falso |
 | `esc-SSDT-HDEF.aml`, `esc-SSDT-IMEI.aml` | Audio e IMEI |
+| `SSDT-PM-2650v2.aml` | **Propia, no de esctech.** Gestión de energía para el E5-2650 v2 (ssdtPRGen, `plugin-type = 0`): sin ella el CPU se queda a 1,2 GHz. Con otro CPU hay que regenerarla ([ver](06-problemas-conocidos.md#5-cpu-clavado-a-12-ghz-sin-turbo)) |
+
+`esc-SSDT-PLUG.aml` (`plugin-type = 1`) se quitó: no corresponde a Ivy Bridge.
 
 Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortania), y renombres USB `EUSB/USBE/EHC1/EHC2` → `EH01/EH02`.
 
@@ -59,7 +61,9 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 
 ## boot-args
 
-`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic -amd_no_dgpu_accel npci=0x3000`
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000`
+
+Esta es la config ya instalada. **Para instalar, agrega `-amd_no_dgpu_accel`.**
 
 | Arg | Por qué |
 |---|---|

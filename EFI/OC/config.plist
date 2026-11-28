@@ -40,19 +40,19 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>esctech X79-S7 SSDT-PLUG.aml</string>
-				<key>Enabled</key>
-				<true/>
-				<key>Path</key>
-				<string>esc-SSDT-PLUG.aml</string>
-			</dict>
-			<dict>
-				<key>Comment</key>
 				<string>esctech X79-S7 SSDT-UNC.aml</string>
 				<key>Enabled</key>
 				<true/>
 				<key>Path</key>
 				<string>esc-SSDT-UNC.aml</string>
+			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>SSDT-PM E5-2650 v2 (ssdtPRGen 21.5, plugin-type 0)</string>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-PM-2650v2.aml</string>
 			</dict>
 		</array>
 		<key>Delete</key>
@@ -1204,7 +1204,7 @@
 			<key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
 			<dict>
 				<key>boot-args</key>
-				<string>-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic -amd_no_dgpu_accel npci=0x3000</string>
+				<string>-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000</string>
 				<key>csr-active-config</key>
 				<data>
 				AwgAAA==
@@ -1309,11 +1309,47 @@
 			<array>
 				<dict>
 					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 1</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 1</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 2</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 2</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
 					<string>Unknown</string>
 					<key>BankLocator</key>
-					<string>Node0_Bank0</string>
+					<string>Bank 3</string>
 					<key>DeviceLocator</key>
-					<string>Node0_Dimm0</string>
+					<string>DIMM 3</string>
 					<key>Manufacturer</key>
 					<string>Samsung</string>
 					<key>PartNumber</key>
@@ -1327,11 +1363,29 @@
 				</dict>
 				<dict>
 					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 4</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 4</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
 					<string>Unknown</string>
 					<key>BankLocator</key>
-					<string>Node0_Bank0</string>
+					<string>Bank 5</string>
 					<key>DeviceLocator</key>
-					<string>Node0_Dimm1</string>
+					<string>DIMM 5</string>
 					<key>Manufacturer</key>
 					<string>Samsung</string>
 					<key>PartNumber</key>
@@ -1345,11 +1399,47 @@
 				</dict>
 				<dict>
 					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 6</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 6</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 7</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 7</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
 					<string>Unknown</string>
 					<key>BankLocator</key>
-					<string>Node0_Bank0</string>
+					<string>Bank 8</string>
 					<key>DeviceLocator</key>
-					<string>Node0_Dimm2</string>
+					<string>DIMM 8</string>
 					<key>Manufacturer</key>
 					<string>Samsung</string>
 					<key>PartNumber</key>
@@ -1363,11 +1453,29 @@
 				</dict>
 				<dict>
 					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 9</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 9</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
 					<string>Unknown</string>
 					<key>BankLocator</key>
-					<string>Node0_Bank0</string>
+					<string>Bank 10</string>
 					<key>DeviceLocator</key>
-					<string>Node0_Dimm3</string>
+					<string>DIMM 10</string>
 					<key>Manufacturer</key>
 					<string>Samsung</string>
 					<key>PartNumber</key>
@@ -1376,6 +1484,42 @@
 					<string>423CA56E</string>
 					<key>Size</key>
 					<integer>8192</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 11</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 11</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
+					<key>Speed</key>
+					<integer>1600</integer>
+				</dict>
+				<dict>
+					<key>AssetTag</key>
+					<string></string>
+					<key>BankLocator</key>
+					<string>Bank 12</string>
+					<key>DeviceLocator</key>
+					<string>DIMM 12</string>
+					<key>Manufacturer</key>
+					<string></string>
+					<key>PartNumber</key>
+					<string>EmptyDIMM</string>
+					<key>SerialNumber</key>
+					<string>EmptyDIMM</string>
+					<key>Size</key>
+					<integer>1</integer>
 					<key>Speed</key>
 					<integer>1600</integer>
 				</dict>

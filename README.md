@@ -16,6 +16,8 @@
 | ✅ | USB 2.0 (teclado, mouse, almacenamiento) | USB 2.0 (keyboard, mouse, storage) |
 | ✅ | SSH, actualizaciones automáticas desactivadas | SSH, automatic updates disabled |
 | ✅ | Aceleración RX 580 por hardware con OCLP (non-AVX2): **Metal 2**, 8 GB VRAM | RX 580 hardware acceleration via OCLP (non-AVX2): **Metal 2**, 8 GB VRAM |
+| ✅ | Gestión de energía y turbo del CPU (`SSDT-PM`): 3,1 GHz con 1 hilo | CPU power management and turbo (`SSDT-PM`): 3.1 GHz single-thread |
+| ✅ | Memoria a 1600 MHz en "Acerca de este Mac" (12 ranuras) | Memory at 1600 MHz in "About This Mac" (12 slots) |
 | ⏳ | Tahoe 26 (ruta de miramwh) | Tahoe 26 (miramwh's route) |
 
 ## Documentación / Documentation
@@ -41,6 +43,8 @@
    *Install with `-amd_no_dgpu_accel`; then OCLP root patches and drop the flag* → Metal 2 acceleration (non-AVX2 CPU).
 5. **Sin teclado/mouse** → mapa USB `USBPorts-esc.kext` para los controladores `EH01/EH02`.
    *No keyboard/mouse* → `USBPorts-esc.kext` USB map for `EH01/EH02`.
+6. **Sistema lento: no era la GPU, era el CPU clavado a 1,2 GHz** → `SSDT-PM` propio para el E5-2650 v2 (ssdtPRGen, `plugin-type = 0`) y apagar del todo las actualizaciones automáticas.
+   *Slow system: not the GPU, the CPU stuck at 1.2 GHz* → our own E5-2650 v2 `SSDT-PM` (ssdtPRGen, `plugin-type = 0`) and fully disabling automatic updates.
 
 ## Estructura / Layout
 
@@ -53,6 +57,6 @@ docs/es, docs/en         documentación / documentation
 
 - **miramwh** — parches non-monotonic, IOPCIFamily, ruta a Tahoe y parche Polaris ([hhhhh](https://github.com/miramwhr-create/hhhhh/releases)).
 - **esctech** — ACPI y mapa USB de la misma placa ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
-- **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP), **RattletraPM** (VoodooTSCSync).
+- **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP), **RattletraPM** (VoodooTSCSync), **Piker-Alpha** (ssdtPRGen).
 
 Rama `main` = índice del proyecto. / Branch `main` = project index.

@@ -61,5 +61,9 @@ system_profiler SPDisplaysDataType | grep -iE "metal|vram|chipset"
 sysctl -n hw.ncpu
 ```
 
+## Comprobar la frecuencia del CPU
+
+Si el sistema se siente lento aunque la GPU esté acelerada, mide la frecuencia real del CPU. Sin un `SSDT-PM` para tu CPU exacto se queda a ~1,2 GHz. Cómo medirla y cómo generar la tabla: [problema 5](06-problemas-conocidos.md#5-cpu-clavado-a-12-ghz-sin-turbo).
+
 ## Pasar la EFI al NVMe
 Copiar `EFI/OC` a la ESP del PM9A1 (`nvme0n1p1`) **sin pisar** `EFI/BOOT` ni el gestor de Linux; añadir una entrada de arranque. Mientras se depura, mejor seguir arrancando desde el USB.
