@@ -75,7 +75,7 @@ La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la 
 | Desactivar `_csr_check` en la firma de vnodes | `com.apple.driver.AppleMobileFileIntegrity` / `_vnode_check_signature` |
 | Desactivar la validación del root hash de APFS | `com.apple.filesystems.apfs` / `_authenticate_root_hash` → `b800000000c3`. miramwh lo añadió por un *root_hash mismatch* después del parche Polaris |
 
-**`Kernel > Block`, solo para instalar:** 11 entradas `Exclude` (`MinKernel` 25.0.0) que dejan fuera la pila AMD (`AMDSupport`, `AMD9500/10000Controller`, `AMDFramebuffer`, `AMDRadeonX4000/5000/6000`…) hasta el parche Polaris. **Se desactivan después del parche** ([cap. 3](03-instalacion.md#5-quitar-la-configuración-de-instalación)).
+**`Kernel > Block`:** 11 entradas `Exclude` (`MinKernel` 25.0.0) copiadas de la EFI de miramwh para preparar Tahoe sin aceleración. Quedaron activadas después del parche Polaris; en este arranque OpenCore informó `Not Found` para las 11 y los kexts AMD cargaron igualmente. **No se desactivaron** ([cap. 3](03-instalacion.md#5-quitar-la-configuración-de-instalación)).
 
 **Lo que no se tomó de la EFI de miramwh, y por qué:**
 - Su SMBIOS `iMacPro1,1` y el parche `agdpmod=pikera` asociado: aquí seguimos con `MacPro7,1`, que Tahoe soporta.
@@ -94,14 +94,14 @@ Los kexts son los mismos que en Sonoma. WhateverGreen no carga en Tahoe (`MaxKer
 
 ## boot-args
 
-`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta -amd_no_dgpu_accel`
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta`
 
-Esta es la config de **instalación** de Tahoe. Después del parche Polaris se quita `-amd_no_dgpu_accel`.
+Esta es la config que **arrancó Tahoe después del parche**. Durante la instalación se agregó temporalmente `-amd_no_dgpu_accel`, que se quitó desde CachyOS tras el parche. Las 11 entradas `Kernel > Block` de AMD siguen activadas: OpenCore informó `Not Found` y los kexts de AMD cargaron. Ver [capítulo 3](03-instalacion.md#5-quitar-la-configuración-de-instalación).
 
 | Arg | Por qué |
 |---|---|
 | `npci=0x3000` | Necesario en X79 para pasar la configuración PCI |
-| `-amd_no_dgpu_accel` | **Solo para instalar.** Desactiva la aceleración de la RX 580 para que el instalador y el primer arranque no se cuelguen en el driver. En Tahoe se quita después del parche Polaris ([ver](03-instalacion.md#5-quitar-la-configuración-de-instalación)) |
+| `-amd_no_dgpu_accel` | **Solo para instalar:** se agregó temporalmente para llegar al login y trabajar por SSH; después del parche Polaris se quitó desde CachyOS. No viene en la config publicada ([ver](03-instalacion.md#5-quitar-la-configuración-de-instalación)) |
 | `-amfipassbeta` | AMFIPass en versiones de macOS que no declara (Tahoe), como en la EFI de miramwh |
 | `-lilubetaall` | Kexts en versiones de macOS no declaradas |
 | `ipc_control_port_options=0` | Compatibilidad con root patches |

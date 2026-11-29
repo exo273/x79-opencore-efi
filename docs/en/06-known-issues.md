@@ -2,21 +2,21 @@
 
 [Español](../es/06-problemas-conocidos.md) · [Index](../../README.md)
 
-> These issues were solved on **Sonoma** and the fixes are already in the Tahoe EFI. Tahoe-specific issues will be added here once the upgrade is done.
+> Sonoma's issues remain below for reference. **Tahoe 26.7.3 (25G342) is installed**: it booted with 16 threads and Metal 2 after miramwh's Polaris patch. The unaccelerated login was effectively unusable, so work continued over SSH. The 11 AMD `Kernel > Block` entries were not disabled: OpenCore reported `Not Found` and the Polaris drivers loaded anyway. WindowServer works fine per the user; no re-measurement is planned.
 
 | # | Issue | Status |
 |---|---|---|
 | 1 | RX 580 only Metal 2 (Monterey drivers via OCLP, non-AVX2 CPU) | ⚠️ Works; that's the ceiling on Sonoma without AVX2 |
 | 2 | "About > Memory" shows inconsistent slots, warnings and "1 MHz" | ✅ Fixed (attempt 3, included in the EFI) |
 | 3 | Whole system slow (typing, opening apps, loading icons) | ✅ Two causes: `UpdateBrainService` ([3](#3-general-slowness-updatebrainservice)) and CPU stuck at 1.2 GHz ([5](#5-cpu-stuck-at-12-ghz-no-turbo)) |
-| 4 | WindowServer ~60 % CPU on an almost idle desktop | 🔍 Re-measure with the CPU at full speed |
+| 4 | WindowServer ~60 % CPU measured before fixing turbo | ✅ User confirms it works fine; no re-measurement planned |
 | 5 | CPU stuck at ~1.2 GHz even under load (no turbo) | ✅ Fixed: our own `SSDT-PM` for the E5-2650 v2 |
 
 ## 1. RX 580 on Metal 2
 
 On Sonoma, Apple's AMD drivers use AVX2 and the E5-2650 v2 lacks it. OCLP (non-AVX2) installs Monterey's Polaris drivers: `AMDRadeonX4000` 4.0.8 loads with the `AMDMTLBronzeDriver` Metal plugin, 8 GB VRAM, **Metal 2**. This is real hardware acceleration (`AMDRadeonX4000_AMDEllesmereGraphicsAccelerator`), not software rendering.
 
-Checked at idle: GPU at 7–12 %, core ~1400 MHz, memory clock goes from 300 to 1000 MHz under load, 42–44 °C. Metal 3 is left for Tahoe with miramwh's patch.
+Checked at idle on **Sonoma**: GPU at 7–12 %, core ~1400 MHz, memory clock from 300 to 1000 MHz under load, 42–44 °C. On **Tahoe 26.7.3**, after the `26V2` Polaris patch, `system_profiler` confirms RX 580 8 GB and **Metal 2**, not Metal 3. `AMDRadeonX4000` 4.0.8, `AMDSupport` and `AMDFramebuffer` are loaded and the desktop is usable.
 
 ## 2. Memory in "About This Mac"
 
@@ -84,9 +84,7 @@ And turn everything off in **Settings > General > Software Update > Automatic Up
 
 **Current hypothesis:** WindowServer composites what other apps redraw. In the same sample, one Safari tab (`WebKit`) used ~54 %, another ~21 % and Hermes' renderer ~44 %; WindowServer logged ~67,000 wakeups.
 
-**Pending test:** these measurements were taken with the CPU at 1.2 GHz ([issue 5](#5-cpu-stuck-at-12-ghz-no-turbo)), so they must be repeated. Quit Safari and minimise Hermes for ~20 s, then measure WindowServer.
-- Below ~15 %: the system is fine; it's the cost of those apps on Metal 2.
-- Still ~60 % with nothing open: check display/driver. The monitor (LE22H160, HDMI, 1920×1080 at 60 Hz) runs a **30-bit (ARGB2101010)** framebuffer; next step would be forcing 8 bits per channel from the EFI and checking the HDMI mode.
+**Current status:** the user confirms WindowServer works fine with the CPU at normal speed; no re-measurement or change to transparency or the 30-bit framebuffer is planned based on historical readings taken with the CPU at 1.2 GHz ([issue 5](#5-cpu-stuck-at-12-ghz-no-turbo)).
 
 ## 5. CPU stuck at 1.2 GHz (no turbo)
 

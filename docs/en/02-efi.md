@@ -75,7 +75,7 @@ The Tahoe config is the working Sonoma one plus the following, taken from [miram
 | Disable `_csr_check` in vnode signature checks | `com.apple.driver.AppleMobileFileIntegrity` / `_vnode_check_signature` |
 | Disable APFS root hash validation | `com.apple.filesystems.apfs` / `_authenticate_root_hash` → `b800000000c3`. miramwh added it for a *root_hash mismatch* after the Polaris patch |
 
-**`Kernel > Block`, install only:** 11 `Exclude` entries (`MinKernel` 25.0.0) that keep the AMD stack out (`AMDSupport`, `AMD9500/10000Controller`, `AMDFramebuffer`, `AMDRadeonX4000/5000/6000`…) until the Polaris patch. **Disable them after the patch** ([ch. 3](03-install.md#5-drop-the-install-settings)).
+**`Kernel > Block`:** 11 `Exclude` entries (`MinKernel` 25.0.0) copied from miramwh's EFI for preparing unaccelerated Tahoe. They remained enabled after the Polaris patch; on this boot OpenCore reported `Not Found` for all 11 and the AMD kexts loaded anyway. **They were not disabled** ([ch. 3](03-install.md#5-drop-the-install-settings)).
 
 **What was not taken from miramwh's EFI, and why:**
 - His `iMacPro1,1` SMBIOS and the matching `agdpmod=pikera` patch: we stay on `MacPro7,1`, which Tahoe supports.
@@ -94,14 +94,14 @@ Kexts are the same as on Sonoma. WhateverGreen doesn't load on Tahoe (`MaxKernel
 
 ## boot-args
 
-`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta -amd_no_dgpu_accel`
+`-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta`
 
-This is the Tahoe **install** config. Remove `-amd_no_dgpu_accel` after the Polaris patch.
+This is the config that **booted Tahoe after the patch**. `-amd_no_dgpu_accel` was added temporarily for installation and removed from CachyOS after the patch. The 11 AMD `Kernel > Block` entries remain enabled: OpenCore reported `Not Found` and the AMD kexts loaded. See [chapter 3](03-install.md#5-drop-the-install-settings).
 
 | Arg | Why |
 |---|---|
 | `npci=0x3000` | Needed on X79 to get past PCI configuration |
-| `-amd_no_dgpu_accel` | **Install only.** Disables RX 580 acceleration so the installer and first boot don't hang in the driver. On Tahoe, remove it after the Polaris patch ([see](03-install.md#5-drop-the-install-settings)) |
+| `-amd_no_dgpu_accel` | **Install only:** added temporarily to reach the login screen and work via SSH; removed from CachyOS after the Polaris patch. Not included in the published config ([see](03-install.md#5-drop-the-install-settings)) |
 | `-amfipassbeta` | AMFIPass on macOS versions it doesn't declare (Tahoe), as in miramwh's EFI |
 | `-lilubetaall` | Kexts on undeclared macOS versions |
 | `ipc_control_port_options=0` | Root-patch compatibility |

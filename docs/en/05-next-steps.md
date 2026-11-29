@@ -7,14 +7,14 @@
 - [x] Check miramwh's 6 non-monotonic patches against the 25G342 kernel (1 match each, same as 25G241).
 - [x] Tahoe EFI: Sonoma config + miramwh's patches and blocks, limited to Darwin 25.
 - [x] `nonmonotomic.sh` adapted to 25G342, no duplicates ([`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh)).
-- [ ] Back up the working Sonoma.
-- [ ] Boot Sonoma with the Tahoe EFI (pre-check).
-- [ ] Upgrade to 26.7.3 with `startosinstall`.
-- [ ] First Tahoe boot on all 16 threads with the non-monotonic patches already in the EFI; if it fails, inspect the log before changing BIOS settings.
-- [ ] Install KDK 25G342 and run the `26V2` Polaris patch (`--check` first).
-- [ ] Drop `-amd_no_dgpu_accel` and disable the AMD `Kernel > Block` entries; confirm 16 threads and Metal.
-- [ ] Measure the CPU clock (`SSDT-PM`) on Tahoe.
-- [ ] Publish the result and tell miramwh (his MacHackvery table lists EXO273's Tahoe as ⚠️ WORKING).
+- [x] Backed up Sonoma's EFI to Ventoy; **no full system backup** by the user's choice.
+- [x] Booted Sonoma with the Tahoe EFI (unaccelerated pre-check).
+- [x] Upgraded to 26.7.3 from System Settings > Software Update (`startosinstall` was not used).
+- [x] First Tahoe boot on all 16 threads with the six preloaded non-monotonic patches; OpenCore logged `Success` for each.
+- [x] Installed KDK 25G342 and ran the `26V2` Polaris patch over SSH (`--check` first).
+- [x] Removed `-amd_no_dgpu_accel` from CachyOS; **did not disable** the 11 AMD `Kernel > Block` entries (OpenCore: `Not Found`). Confirmed 16 threads, RX 580 8 GB, Metal 2.
+- [x] Measured Tahoe CPU frequency (`SSDT-PM`): ~3.21 GHz single-thread, ~2.76 GHz on 8 threads.
+- [ ] Check longer-term stability; tell miramwh the outcome.
 
 ## Still open from Sonoma
 

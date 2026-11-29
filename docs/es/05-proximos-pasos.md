@@ -7,14 +7,14 @@
 - [x] Comprobar los 6 parches non-monotonic de miramwh contra el kernel de 25G342 (1 coincidencia cada uno, igual que en 25G241).
 - [x] EFI de Tahoe: config de Sonoma + parches y bloqueos de miramwh, limitados a Darwin 25.
 - [x] `nonmonotomic.sh` adaptado a 25G342 y sin duplicados ([`docs/scripts/nonmonotomic-tahoe.sh`](../scripts/nonmonotomic-tahoe.sh)).
-- [ ] Respaldo del Sonoma que funciona.
-- [ ] Arrancar Sonoma con la EFI de Tahoe (comprobación previa).
-- [ ] Actualizar a 26.7.3 con `startosinstall`.
-- [ ] Primer arranque de Tahoe con los 16 hilos y los parches non-monotonic ya incluidos en la EFI; si falla, analizar el log antes de cambiar la BIOS.
-- [ ] Instalar KDK 25G342 y ejecutar el parche Polaris `26V2` (primero `--check`).
-- [ ] Quitar `-amd_no_dgpu_accel` y desactivar los `Kernel > Block` de AMD; comprobar 16 hilos y Metal.
-- [ ] Medir la frecuencia del CPU (`SSDT-PM`) en Tahoe.
-- [ ] Publicar el resultado y avisar a miramwh (su tabla de MacHackvery marca la Tahoe de EXO273 como ⚠️ WORKING).
+- [x] Respaldo de la EFI de Sonoma en Ventoy; **sin respaldo completo del sistema** por decisión del usuario.
+- [x] Arrancar Sonoma con la EFI de Tahoe (comprobación previa, sin aceleración).
+- [x] Actualizar a 26.7.3 desde Ajustes > Actualización de software (no se usó `startosinstall`).
+- [x] Primer arranque de Tahoe con los 16 hilos y los seis parches non-monotonic ya incluidos; OpenCore registró `Success` para cada uno.
+- [x] Instalar KDK 25G342 y ejecutar por SSH el parche Polaris `26V2` (primero `--check`).
+- [x] Quitar `-amd_no_dgpu_accel` desde CachyOS; **sin desactivar** las 11 entradas `Kernel > Block` de AMD (OpenCore: `Not Found`). Comprobados 16 hilos, RX 580 8 GB, Metal 2.
+- [x] Medir la frecuencia del CPU (`SSDT-PM`) en Tahoe: ~3,21 GHz con 1 hilo, ~2,76 GHz con 8.
+- [ ] Comprobar estabilidad en uso prolongado; informar el resultado a miramwh.
 
 ## Pendiente de Sonoma que sigue valiendo
 
