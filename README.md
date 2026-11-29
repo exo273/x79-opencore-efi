@@ -3,6 +3,10 @@
 **Rama `tahoe` · macOS Tahoe 26.7.3 (25G342, Darwin 25.6.0) — ✅ instalado y arrancado con 16 hilos, Metal 2 y turbo de CPU.**
 **Branch `tahoe` · macOS Tahoe 26.7.3 (25G342, Darwin 25.6.0) — ✅ installed and booted with 16 threads, Metal 2 and CPU turbo.**
 
+![Tahoe 26.7.3 on my X79: About This Mac, RX 580 and 32 GB DDR3. Serial number and IP obscured.](docs/img/tahoe-26.7.3-acerca-de-este-mac.png)
+
+Captura de mi escritorio en Tahoe 26.7.3, con el número de serie y la IP tapados. / My Tahoe 26.7.3 desktop, with the serial number and IP address obscured.
+
 > [!WARNING]
 > **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`). La `config.plist` que publico es con la que **arranqué Tahoe ya con aceleración**: no lleva `-amd_no_dgpu_accel`, pero mantengo las 11 entradas `Kernel > Block` de AMD activadas porque OpenCore informó `Not Found` y la RX 580 cargó igual. Para la actualización inicial agrega el flag un rato; está en el [cap. 3](docs/es/03-instalacion.md#3-actualizar).
 > **EN:** This EFI targets *this* machine. `PlatformInfo` is blanked: generate your own serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`). The published `config.plist` is the one **I booted accelerated Tahoe with**: it has no `-amd_no_dgpu_accel`, but keeps the 11 enabled AMD `Kernel > Block` entries because OpenCore reported `Not Found` and the RX 580 loaded anyway. Add the flag temporarily for the initial upgrade; see [ch. 3](docs/en/03-install.md#3-upgrade).
