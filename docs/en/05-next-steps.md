@@ -15,8 +15,8 @@
 - [x] Removed `-amd_no_dgpu_accel` from CachyOS; **did not disable** the 11 AMD `Kernel > Block` entries (OpenCore: `Not Found`). Confirmed 16 threads, RX 580 8 GB, Metal 2.
 - [x] Measured Tahoe CPU frequency (`SSDT-PM`): ~3.21 GHz single-thread, ~2.76 GHz on 8 threads.
 - [x] Booted Tahoe from the USB with the OpenCore 1.0.8 RELEASE variant and boot-args without `-v`.
-- [ ] OpenCanopy picker: I saw the numbered text menu instead of GoldenGate. I added the missing `Font_1x.png` and `Font_2x.png` to the USB; the theme has not been retested. [Details](07-post-install.md).
-- [ ] Publish the sanitized 1.0.8 EFI on the `tahoe` branch once the picker is resolved; what's published on GitHub is still 1.0.7 DEBUG.
+- [x] GoldenGate with icons after adding `Font_1x.png` and `Font_2x.png`; Tahoe booted without USB from the PM9A1 ESP with OpenCore 1.0.8 RELEASE ([details](07-post-install.md)).
+- [x] Published the anonymized 1.0.8 RELEASE EFI on `tahoe` without replacing CachyOS's bootloader on the PM9A1.
 - [ ] Check longer-term stability; tell miramwh the outcome.
 
 ## Still open from Sonoma
@@ -24,4 +24,4 @@
 - [ ] Try `CpuTSCSync` instead of VoodooTSCSync.
 - [ ] Check the `SSDT-PM` C3/C6 idle states.
 - [ ] Full USB map and check audio/Ethernet.
-- [ ] Move the EFI to the PM9A1 ESP.
+- [x] Copied `EFI/OC/` to the PM9A1 ESP and added a systemd-boot entry without replacing CachyOS. Booted Tahoe without USB.

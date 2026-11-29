@@ -2,7 +2,7 @@
 
 [Español](../es/02-efi.md) · [Index](../../README.md)
 
-This repo's `EFI/` is **OpenCore 1.0.7 DEBUG** (it writes `opencore-*.txt` to the USB root) and it passes `ocvalidate` 1.0.7 with no issues. On the USB I also keep a **1.0.8 RELEASE** variant that already boots Tahoe with boot-args without `-v`; its picker theme doesn't show yet and is still being diagnosed ([ch. 7](07-post-install.md)).
+OpenCore **1.0.8 RELEASE**. On the PM9A1 I booted Tahoe 26.7.3 without the USB, with GoldenGate, 16 threads and RX 580 Metal 2. I validated the config with matching `ocvalidate` 1.0.8 without issues; serial, MLB, UUID and ROM are anonymized on GitHub. The internal ESP retains CachyOS's bootloader, which differs from this branch's `EFI/BOOT/BOOTx64.efi` ([post-install](07-post-install.md)).
 
 ## SMBIOS
 
