@@ -14,6 +14,7 @@
 - [x] Instalar KDK 25G342 y ejecutar por SSH el parche Polaris `26V2` (primero `--check`).
 - [x] Quitar `-amd_no_dgpu_accel` desde CachyOS; **sin desactivar** las 11 entradas `Kernel > Block` de AMD (OpenCore: `Not Found`). Comprobados 16 hilos, RX 580 8 GB, Metal 2.
 - [x] Medir la frecuencia del CPU (`SSDT-PM`) en Tahoe: ~3,21 GHz con 1 hilo, ~2,76 GHz con 8.
+- [ ] Arrancar la variante USB OpenCore 1.0.8 RELEASE con selector GoldenGate y sin `-v`; [procedimiento y reversión](07-postinstalacion.md). EFI publicada en GitHub aún 1.0.7 DEBUG.
 - [ ] Comprobar estabilidad en uso prolongado; informar el resultado a miramwh.
 
 ## Pendiente de Sonoma que sigue valiendo

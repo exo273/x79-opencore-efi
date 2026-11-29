@@ -14,6 +14,7 @@
 - [x] Installed KDK 25G342 and ran the `26V2` Polaris patch over SSH (`--check` first).
 - [x] Removed `-amd_no_dgpu_accel` from CachyOS; **did not disable** the 11 AMD `Kernel > Block` entries (OpenCore: `Not Found`). Confirmed 16 threads, RX 580 8 GB, Metal 2.
 - [x] Measured Tahoe CPU frequency (`SSDT-PM`): ~3.21 GHz single-thread, ~2.76 GHz on 8 threads.
+- [ ] Boot the OpenCore 1.0.8 RELEASE USB variant with the GoldenGate picker and without `-v`; [procedure and rollback](07-post-install.md). Published GitHub EFI still 1.0.7 DEBUG.
 - [ ] Check longer-term stability; tell miramwh the outcome.
 
 ## Still open from Sonoma

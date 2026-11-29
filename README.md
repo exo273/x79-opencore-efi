@@ -35,6 +35,7 @@ Sonoma 14.8.9 (sonoma branch) ──►  upgrade with all cores to 26.7.3 (25G34
 | [4. Diagnóstico: de panic a escritorio](docs/es/04-diagnostico.md) | [4. Troubleshooting: from panic to desktop](docs/en/04-troubleshooting.md) |
 | [5. Próximos pasos](docs/es/05-proximos-pasos.md) | [5. Next steps](docs/en/05-next-steps.md) |
 | [6. Problemas conocidos](docs/es/06-problemas-conocidos.md) | [6. Known issues](docs/en/06-known-issues.md) |
+| [7. Postinstalación: OpenCore 1.0.8 RELEASE (prueba pendiente)](docs/es/07-postinstalacion.md) | [7. Post-install: OpenCore 1.0.8 RELEASE (boot test pending)](docs/en/07-post-install.md) |
 
 Script: [`docs/scripts/nonmonotomic-tahoe.sh`](docs/scripts/nonmonotomic-tahoe.sh) — el `nonmonotomic.sh` de miramwh adaptado a 25G342, sin duplicar parches (esta EFI ya los trae). / miramwh's `nonmonotomic.sh` adapted to 25G342, without duplicating patches (this EFI already has them).
 
