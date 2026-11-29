@@ -2,10 +2,11 @@
 
 [English](../en/02-efi.md) · [Índice](../../README.md)
 
-OpenCore **1.0.7 DEBUG** (deja `opencore-*.txt` en la raíz del USB). Validada con `ocvalidate` 1.0.7 sin avisos.
+El `EFI/` de este repo es **OpenCore 1.0.7 DEBUG** (deja `opencore-*.txt` en la raíz del USB) y lo validé con `ocvalidate` 1.0.7 sin avisos. En el USB tengo además una variante **1.0.8 RELEASE** que ya arranca Tahoe con los boot-args sin `-v`; el tema del selector no se ve todavía y sigue en diagnóstico ([cap. 7](07-postinstalacion.md)).
 
 ## SMBIOS
-`MacPro7,1`, `UpdateSMBIOSMode = Create`. **Serial, MLB, UUID y ROM van vacíos en el repo**: genéralos con GenSMBIOS.
+
+`MacPro7,1`, `UpdateSMBIOSMode = Create`. **Serial, MLB, UUID y ROM van vacíos en el repo**: genera los tuyos con GenSMBIOS.
 
 ## ACPI (de esctech, misma placa)
 
@@ -15,13 +16,13 @@ OpenCore **1.0.7 DEBUG** (deja `opencore-*.txt` en la raíz del USB). Validada c
 | `esc-SSDT-UNC.aml` | Desactiva los dispositivos *uncore* que rompen `IOPCIFamily`/`AppleACPIPlatform` desde Big Sur en X79 |
 | `esc-SSDT-EC.aml` | EC falso |
 | `esc-SSDT-HDEF.aml`, `esc-SSDT-IMEI.aml` | Audio e IMEI |
-| `SSDT-PM-2650v2.aml` | **Propia, no de esctech.** Gestión de energía para el E5-2650 v2 (ssdtPRGen, `plugin-type = 0`): sin ella el CPU se queda a 1,2 GHz. Con otro CPU hay que regenerarla ([ver](06-problemas-conocidos.md#5-cpu-clavado-a-12-ghz-sin-turbo)) |
+| `SSDT-PM-2650v2.aml` | **Mía, no de esctech.** Gestión de energía para el E5-2650 v2 (ssdtPRGen, `plugin-type = 0`): sin ella el CPU se me quedaba a 1,2 GHz. Con otro CPU hay que regenerarla ([ver](06-problemas-conocidos.md#5-cpu-clavado-a-12-ghz-sin-turbo)) |
 
-`esc-SSDT-PLUG.aml` (`plugin-type = 1`) se quitó: no corresponde a Ivy Bridge.
+Quité `esc-SSDT-PLUG.aml` (`plugin-type = 1`): no corresponde a Ivy Bridge.
 
 Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortania), y renombres USB `EUSB/USBE/EHC1/EHC2` → `EH01/EH02`.
 
-> Probado y **descartado**: DSDT recortado a 1 socket + `SSDT-CpuPm-1S` (propios). Arranca el kernel pero se cuelga en la configuración PCI. Ver [diagnóstico](04-diagnostico.md).
+> Lo probé y lo descarté: DSDT recortado a 1 socket + `SSDT-CpuPm-1S` (propios). Arranca el kernel pero se cuelga en la configuración PCI. Ver [diagnóstico](04-diagnostico.md).
 
 ## Kexts
 
@@ -54,7 +55,7 @@ Parches ACPI: HPET `_CRS`→`XCRS`, IRQ de TMR/PIC/RTC (los clásicos de Dortani
 
 ## Lo que añade Tahoe
 
-La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la [EFI de Tahoe de miramwh](https://github.com/miramwhr-create/MacHackvery/releases/tag/MacOS26Miramwh). **Todo lleva `MinKernel` 25.0.0 o 25.6.0**, así que en Sonoma (Darwin 23) no se aplica nada.
+La config de Tahoe es la de Sonoma que me funciona más lo siguiente, sacado de la [EFI de Tahoe de miramwh](https://github.com/miramwhr-create/MacHackvery/releases/tag/MacOS26Miramwh). **Todo lleva `MinKernel` 25.0.0 o 25.6.0**, así que en Sonoma (Darwin 23) no se aplica nada.
 
 **Parches non-monotonic de Tahoe** (`kernel`, `MinKernel = MaxKernel = 25.6.0`, Count 1). Cada `Find` aparece exactamente una vez en los kernels de 25G241, 25G332 y 25G342:
 
@@ -75,13 +76,13 @@ La config de Tahoe es la de Sonoma que funciona más lo siguiente, sacado de la 
 | Desactivar `_csr_check` en la firma de vnodes | `com.apple.driver.AppleMobileFileIntegrity` / `_vnode_check_signature` |
 | Desactivar la validación del root hash de APFS | `com.apple.filesystems.apfs` / `_authenticate_root_hash` → `b800000000c3`. miramwh lo añadió por un *root_hash mismatch* después del parche Polaris |
 
-**`Kernel > Block`:** 11 entradas `Exclude` (`MinKernel` 25.0.0) copiadas de la EFI de miramwh para preparar Tahoe sin aceleración. Quedaron activadas después del parche Polaris; en este arranque OpenCore informó `Not Found` para las 11 y los kexts AMD cargaron igualmente. **No se desactivaron** ([cap. 3](03-instalacion.md#5-quitar-la-configuración-de-instalación)).
+**`Kernel > Block`:** 11 entradas `Exclude` (`MinKernel` 25.0.0) copiadas de la EFI de miramwh para preparar Tahoe sin aceleración. Quedaron activadas después del parche Polaris; en este arranque OpenCore informó `Not Found` para las 11 y los kexts AMD cargaron igualmente. **No las desactivé** ([cap. 3](03-instalacion.md#5-quitar-la-configuración-de-instalación)).
 
-**Lo que no se tomó de la EFI de miramwh, y por qué:**
-- Su SMBIOS `iMacPro1,1` y el parche `agdpmod=pikera` asociado: aquí seguimos con `MacPro7,1`, que Tahoe soporta.
-- Su `SSDT-PM.aml`: es para un E5-1650 v2. Usamos el nuestro.
+**Lo que no copié de la EFI de miramwh, y por qué:**
+- Su SMBIOS `iMacPro1,1` y el parche `agdpmod=pikera` asociado: me quedo con `MacPro7,1`, que Tahoe soporta.
+- Su `SSDT-PM.aml`: es para un E5-1650 v2. Uso el mío.
 - Su ACPI, mapa USB (`USBMapTahoe`, `USBInjectAll`) y kexts de su placa (PS2, `AHCIPortInjector`…): esta placa usa el ACPI de esctech y `USBPorts-esc`. `AppleUSBEHCI` sigue en 26.7.3.
-- VoodooTSCSync 1.5.0: se mantiene la 1.1 que ya funciona aquí.
+- VoodooTSCSync 1.5.0: dejé la 1.1 que ya funciona aquí.
 
 Los kexts son los mismos que en Sonoma. WhateverGreen no carga en Tahoe (`MaxKernel` 24.99.99).
 
@@ -96,12 +97,12 @@ Los kexts son los mismos que en Sonoma. WhateverGreen no carga en Tahoe (`MaxKer
 
 `-v -lilubetaall keepsyms=1 debug=0x100 msgbuf=1048576 alcid=11 ipc_control_port_options=0 -nokcmismatchpanic npci=0x3000 -amfipassbeta`
 
-Esta es la config que **arrancó Tahoe después del parche**. Durante la instalación se agregó temporalmente `-amd_no_dgpu_accel`, que se quitó desde CachyOS tras el parche. Las 11 entradas `Kernel > Block` de AMD siguen activadas: OpenCore informó `Not Found` y los kexts de AMD cargaron. Ver [capítulo 3](03-instalacion.md#5-quitar-la-configuración-de-instalación).
+Esta es la config con la que **arranqué Tahoe después del parche**. Durante la instalación agregué `-amd_no_dgpu_accel` y lo quité desde CachyOS después del parche. Las 11 entradas `Kernel > Block` de AMD siguen activadas: OpenCore informó `Not Found` y los kexts de AMD cargaron. Ver [capítulo 3](03-instalacion.md#5-quitar-la-configuración-de-instalación).
 
 | Arg | Por qué |
 |---|---|
 | `npci=0x3000` | Necesario en X79 para pasar la configuración PCI |
-| `-amd_no_dgpu_accel` | **Solo para instalar:** se agregó temporalmente para llegar al login y trabajar por SSH; después del parche Polaris se quitó desde CachyOS. No viene en la config publicada ([ver](03-instalacion.md#5-quitar-la-configuración-de-instalación)) |
+| `-amd_no_dgpu_accel` | **Solo para instalar:** lo agregué para llegar al login y trabajar por SSH; lo quité desde CachyOS después del parche Polaris. No viene en la config publicada ([ver](03-instalacion.md#5-quitar-la-configuración-de-instalación)) |
 | `-amfipassbeta` | AMFIPass en versiones de macOS que no declara (Tahoe), como en la EFI de miramwh |
 | `-lilubetaall` | Kexts en versiones de macOS no declaradas |
 | `ipc_control_port_options=0` | Compatibilidad con root patches |

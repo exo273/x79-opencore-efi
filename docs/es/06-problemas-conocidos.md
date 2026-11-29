@@ -2,21 +2,21 @@
 
 [English](../en/06-known-issues.md) · [Índice](../../README.md)
 
-> Sonoma quedó documentado abajo por referencia. **Tahoe 26.7.3 (25G342) ya está instalado**: arrancó con 16 hilos y Metal 2 tras el parche Polaris de miramwh. El login sin aceleración era prácticamente inusable; se trabajó por SSH. No se desactivaron las 11 entradas `Kernel > Block` de AMD: OpenCore informó `Not Found` y los drivers Polaris cargaron igual. WindowServer funciona bien según el usuario; no se vuelve a medir.
+> Dejo los problemas de Sonoma abajo como referencia. **Tahoe 26.7.3 (25G342) ya está instalado**: arrancó con 16 hilos y Metal 2 tras el parche Polaris de miramwh. El login sin aceleración me resultó prácticamente inusable; trabajé por SSH. No desactivé las 11 entradas `Kernel > Block` de AMD: OpenCore informó `Not Found` y los drivers Polaris cargaron igual. WindowServer funciona bien; no lo vuelvo a medir.
 
 | # | Problema | Estado |
 |---|---|---|
 | 1 | RX 580 solo con Metal 2 (drivers de Monterey vía OCLP, CPU sin AVX2) | ⚠️ Funciona; es el límite en Sonoma sin AVX2 |
 | 2 | "Información > Memoria" muestra ranuras inconsistentes, avisos y "1 MHz" | ✅ Resuelto (intento 3, incluido en la EFI) |
 | 3 | Todo el sistema lento (escribir, abrir apps, cargar iconos) | ✅ Dos causas: `UpdateBrainService` ([3](#3-lentitud-general-updatebrainservice)) y CPU clavado a 1,2 GHz ([5](#5-cpu-clavado-a-12-ghz-sin-turbo)) |
-| 4 | WindowServer ~60 % de CPU medido antes de corregir el turbo | ✅ El usuario confirma que funciona bien; no se repetirá la medición |
+| 4 | WindowServer ~60 % de CPU medido antes de corregir el turbo | ✅ Funciona bien; no repito la medición |
 | 5 | CPU clavado a ~1,2 GHz incluso con carga (sin turbo) | ✅ Resuelto: `SSDT-PM` propio para el E5-2650 v2 |
 
 ## 1. RX 580 con Metal 2
 
 En Sonoma los drivers AMD de Apple usan AVX2 y el E5-2650 v2 no lo tiene. OCLP (non-AVX2) instala los drivers de Polaris de Monterey: carga `AMDRadeonX4000` 4.0.8 con el plugin Metal `AMDMTLBronzeDriver`, 8 GB de VRAM, **Metal 2**. Es aceleración por hardware real (acelerador `AMDRadeonX4000_AMDEllesmereGraphicsAccelerator`), no dibujo por software.
 
-Comprobado en reposo en **Sonoma**: GPU al 7–12 %, núcleo a ~1400 MHz, memoria de 300 a 1000 MHz con carga, 42–44 °C. En **Tahoe 26.7.3**, tras el parche Polaris `26V2`, `system_profiler` confirma RX 580 8 GB y **Metal 2**, no Metal 3. Los kexts `AMDRadeonX4000` 4.0.8, `AMDSupport` y `AMDFramebuffer` cargan y el escritorio ya se puede usar.
+En reposo medí esto en **Sonoma**: GPU al 7–12 %, núcleo a ~1400 MHz, memoria de 300 a 1000 MHz con carga, 42–44 °C. En **Tahoe 26.7.3**, tras el parche Polaris `26V2`, `system_profiler` confirma RX 580 8 GB y **Metal 2**, no Metal 3. Los kexts `AMDRadeonX4000` 4.0.8, `AMDSupport` y `AMDFramebuffer` cargan y el escritorio ya se puede usar.
 
 ## 2. Memoria en "Acerca de este Mac"
 
@@ -44,11 +44,11 @@ El texto "12 ranuras con módulo" no se puede quitar mientras las vacías tengan
 
 ## 3. Lentitud general: UpdateBrainService
 
-**Síntoma:** retraso al escribir, al abrir apps y al cargar iconos. Parece un problema de la gráfica, pero no lo es.
+**Síntoma:** retraso al escribir, al abrir apps y al cargar iconos. Parecía un problema de la gráfica y no lo era.
 
 > Esta fue la primera de dos causas. Con `UpdateBrainService` apagado la lentitud bajó, pero no desapareció: la otra causa era el CPU a 1,2 GHz ([problema 5](#5-cpu-clavado-a-12-ghz-sin-turbo)).
 
-**Causa:** la búsqueda automática de actualizaciones seguía activa aunque se había corrido `softwareupdate --schedule off` en la post-instalación. El proceso `com.apple.MobileSoftwareUpdate.UpdateBrainService` (root) llevaba **2 h 22 min usando 266–289 % de CPU**, casi 3 de los 8 núcleos, con 3 actualizaciones pendientes. La carga del sistema estaba cerca de 9.
+**Causa:** la búsqueda automática de actualizaciones seguía activa aunque había corrido `softwareupdate --schedule off` en la post-instalación. El proceso `com.apple.MobileSoftwareUpdate.UpdateBrainService` (root) llevaba **2 h 22 min usando 266–289 % de CPU**, casi 3 de los 8 núcleos, con 3 actualizaciones pendientes. La carga del sistema estaba cerca de 9.
 
 **Arreglo:**
 
@@ -74,23 +74,23 @@ Y desactivar todo en **Ajustes > General > Actualización de software > Actualiz
 
 ## 4. WindowServer alto
 
-**Medido:** ~60 % de CPU estable (5 muestras: 59–61 %) con Safari y Hermes abiertos. En 4 h 36 min de encendido lleva 33 min de CPU, ~12 % de promedio.
+**Lo que medí:** ~60 % de CPU estable (5 muestras: 59–61 %) con Safari y Hermes abiertos. En 4 h 36 min de encendido llevaba 33 min de CPU, ~12 % de promedio.
 
-**Lo que se descartó:**
+**Lo que descarté:**
 - **Dibujo por software:** usa el acelerador AMD y el plugin Metal Bronze.
 - **Errores de GPU o pantalla:** los registros de WindowServer solo muestran cambios de estado de ventanas y ~21 compilaciones de shaders en 30 min. `MTLCompilerService` al 0 %.
 - **Disco e indexación:** PM9A1 a PCIe 3.0 x4 (8 GT/s), TRIM activo, SMART *Verified*, 51 GB libres; sin E/S en reposo y sin errores NVMe en el registro. Spotlight (`mds`) al ~3 %. `Sealed: Broken` es normal tras los root patches de OCLP.
-- **Transparencia:** la RX 580 tiene potencia de sobra; no se desactiva.
+- **Transparencia:** la RX 580 tiene potencia de sobra; no la desactivo.
 
-**Hipótesis actual:** WindowServer compone lo que repintan otras apps. En la misma medición, una pestaña de Safari (`WebKit`) usaba ~54 %, otra ~21 % y el proceso gráfico de Hermes ~44 %; WindowServer registró ~67 000 despertares.
+**Hipótesis:** WindowServer compone lo que repintan otras apps. En la misma medición, una pestaña de Safari (`WebKit`) usaba ~54 %, otra ~21 % y el proceso gráfico de Hermes ~44 %; WindowServer registró ~67 000 despertares.
 
-**Estado actual:** el usuario confirma que WindowServer funciona bien con la CPU a velocidad normal; no se repetirá la medición ni se cambiarán la transparencia o el framebuffer de 30 bits por cifras históricas tomadas con el CPU a 1,2 GHz ([problema 5](#5-cpu-clavado-a-12-ghz-sin-turbo)).
+**Estado actual:** WindowServer funciona bien con la CPU a velocidad normal; no repito la medición ni toco la transparencia o el framebuffer de 30 bits por cifras antiguas tomadas con el CPU a 1,2 GHz ([problema 5](#5-cpu-clavado-a-12-ghz-sin-turbo)).
 
 ## 5. CPU clavado a 1,2 GHz (sin turbo)
 
 **Síntoma:** el mismo del problema 3 (retraso al escribir, abrir apps y cargar iconos), que seguía después de apagar `UpdateBrainService`. **No era la GPU: era el CPU**, que funcionaba a menos de la mitad de su frecuencia base.
 
-**Cómo se midió (sin sudo):** un programa en C con un bucle de `add` dependientes (1 por ciclo) dividido por el reloj de pared. El TSC no sirve para esto porque siempre marca la frecuencia nominal; se comprobó que da 2,600 GHz contra el reloj del sistema, así que la medición es fiable.
+**Cómo lo medí (sin sudo):** un programa en C con un bucle de `add` dependientes (1 por ciclo) dividido por el reloj de pared. El TSC no sirve para esto porque siempre marca la frecuencia nominal; comprobé que da 2,600 GHz contra el reloj del sistema, así que la medición es fiable.
 
 | Hilos con carga | Original (con `esc-SSDT-PLUG`) | Sin `esc-SSDT-PLUG` | Con `SSDT-PM-2650v2` |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Con 16 hilos la cifra es por hilo: cada núcleo reparte su capacidad entre 2 hil
 
 **Causa:** el Ivy Bridge-EP no usa XCPM (`machdep.xcpm.mode: 0`). Su gestor de energía es `AppleIntelCPUPowerManagement` (lo reinstala OCLP), que espera las tablas en el formato de Apple. La tabla `CpuPm` del firmware sí declara las frecuencias (`_PSS` de 1200 a 2600 MHz más una entrada de turbo a 2601 MHz, multiplicador 34), pero junta todo el turbo en una sola entrada y no usa los nombres de Apple. Resultado: macOS dejaba el CPU en el P-state más bajo. En el registro del kernel aparece `X86PlatformPlugin::publishACPIStates - Failed to get max non-turbo PState. Set max non-turbo PState to default value 1`.
 
-**Lo que no bastó:**
+**Lo que no me bastó:**
 - **Quitar `esc-SSDT-PLUG.aml`** (`plugin-type = 1`, de la EFI de esctech): el CPU siguió a 1,2 GHz. Con `MacPro7,1` el `X86PlatformPlugin` carga igual.
 - **La BIOS:** `Turbo Mode` ya estaba activado, los límites de potencia en automático y `Energy Performance` en *Performance*. `pmset -g therm` no mostraba ningún límite (`CPU_Speed_Limit = 100`).
 
@@ -119,9 +119,9 @@ Tools/iasl/iasl -p SSDT-PM-2650v2.aml ~/Library/ssdtPRGen/ssdt.dsl
 ```
 
 - **`-b Mac-F60DEB81FF30ACF6`** (MacPro6,1): ssdtPRGen rechaza el board-id del MacPro7,1 para un Ivy Bridge. El board-id solo se usa en esa comprobación; el SMBIOS sigue siendo `MacPro7,1`.
-- **`plugin-type` a `Zero`:** el valor 1 activa el gestor de CPU modernos (XCPM/`X86PlatformPlugin`), que no corresponde a Ivy Bridge.
+- **`plugin-type` a `Zero`:** el valor 1 activa el gestor de CPU moderno (XCPM/`X86PlatformPlugin`), que no corresponde a Ivy Bridge.
 - **Qué declara:** `APSS` con 23 frecuencias de 1200 a 3400 MHz (8 de turbo, 2700–3400), `APLF`/`APSN` y `ACST` con C1, C3 y C6, en `\_SB.SCK0.C000` a `C00F`.
 - **Convive con la `CpuPm` del firmware:** usa los nombres de Apple (`APSS`, `ACST`), no `_PSS` ni `_CST`, así que no hace falta borrar ninguna tabla.
-- El fuente está en [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). `esc-SSDT-PLUG.aml` quedó fuera de la EFI.
+- El fuente está en [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). Dejé `esc-SSDT-PLUG.aml` fuera de la EFI.
 
 > **Con otro CPU hay que regenerarlo.** No sirve el `SSDT-PM.aml` de esctech: está hecho para un E5-1650 v2 (lo dice su cabecera, `target processor: E5-1650 v2`).

@@ -13,13 +13,13 @@
 | NVMe | Samsung PM9A1 256 GB | p1 ESP 2G · p2 Linux 130G · p3 macOS 106.5G |
 | LAN | Realtek RTL8111H | |
 | USB | 2× EHCI (`00:1a.0`, `00:1d.0`), each behind an internal hub | No native xHCI |
-| BIOS chip | Macronix MX25L64xx, 8 MiB | Readable/writable from Linux with `flashrom -p internal -c MX25L6405D` |
+| BIOS chip | Macronix MX25L64xx, 8 MiB | Readable and writable from Linux with `flashrom -p internal -c MX25L6405D` |
 
 ## Working BIOS settings
 
 | Option | Value | Why |
 |---|---|---|
-| **Above 4G Decoding** | **Disabled** | When enabled, macOS hangs at `[ PCI configuration begin ]` |
+| **Above 4G Decoding** | **Disabled** | With it enabled, macOS hung at `[ PCI configuration begin ]` on my machine |
 | **Re-Size BAR** | **Disabled** | Same |
 | Launch CSM | Disabled (UEFI only) | |
 | VT-d | Disabled | (plus `DisableIoMapper`) |
@@ -28,10 +28,10 @@
 
 ## What the BIOS does **not** have
 
-The full Setup menu (428 options, hidden ones included) was extracted with UEFIExtract + IFRExtractor:
+I extracted the full Setup menu (428 options, hidden ones included) with UEFIExtract + IFRExtractor, and this is what isn't there:
 
 - **No BCLK** or strap option: only per-core ratios, memory multiplier, QPI and Vcore offset.
-- **No TSC option.** The firmware leaves the cores' TSCs ~1,621,224,800 cycles (≈623 ms) apart (measured from Linux); OpenCore has to fix it.
+- **No TSC option.** The firmware leaves the cores' TSCs ~1,621,224,800 cycles (≈623 ms) apart — I measured it from Linux — and OpenCore has to fix it.
 - The DSDT declares **4 sockets** (120 `Processor` objects, SCK0–SCK3) while the MADT only has 16 enabled LAPICs. No flashing needed: OpenCore hands macOS corrected ACPI.
 
 ## BIOS backup
@@ -39,4 +39,5 @@ The full Setup menu (428 options, hidden ones included) was extracted with UEFIE
 ```bash
 sudo flashrom -p internal -c MX25L6405D -r bios.bin   # read twice, compare sha256
 ```
+
 Descriptor, ME and BIOS regions are read-write. Do **not** write without an external programmer (CH341A + SOIC-8 clip) at hand.

@@ -13,30 +13,31 @@
 | NVMe | Samsung PM9A1 256 GB | p1 ESP 2G · p2 Linux 130G · p3 macOS 106.5G |
 | Red | Realtek RTL8111H | |
 | USB | 2× EHCI (`00:1a.0`, `00:1d.0`), cada uno con hub interno | Sin xHCI nativo |
-| Chip BIOS | Macronix MX25L64xx, 8 MiB | Legible/escribible desde Linux con `flashrom -p internal -c MX25L6405D` |
+| Chip BIOS | Macronix MX25L64xx, 8 MiB | Legible y escribible desde Linux con `flashrom -p internal -c MX25L6405D` |
 
 ## Ajustes de BIOS que funcionan
 
 | Opción | Valor | Por qué |
 |---|---|---|
-| **Above 4G Decoding** | **Disabled** | Con Enabled, macOS se cuelga en `[ PCI configuration begin ]` |
+| **Above 4G Decoding** | **Disabled** | Con Enabled, macOS se me colgaba en `[ PCI configuration begin ]` |
 | **Re-Size BAR** | **Disabled** | Ídem |
 | Launch CSM | Disabled (solo UEFI) | |
 | VT-d | Disabled | (además `DisableIoMapper`) |
-| Hyper-Threading / Active Cores | Enabled / All | macOS arranca con los 16 hilos; **no** limitar núcleos |
+| Hyper-Threading / Active Cores | Enabled / All | macOS arranca con los 16 hilos; **no** limites núcleos |
 | Secure Boot | Disabled | |
 
 ## Lo que la BIOS **no** tiene
 
-Se extrajo el menú completo (428 opciones, incluidas las ocultas) con UEFIExtract + IFRExtractor:
+Extraje el menú completo (428 opciones, incluidas las ocultas) con UEFIExtract + IFRExtractor, y esto es lo que no está:
 
 - **No hay opción de BCLK** ni de *strap*: solo multiplicadores por núcleo, multiplicador de RAM, QPI y offset de Vcore.
 - **No hay opción de TSC.** El desfase del TSC entre núcleos (~1 621 224 800 ciclos ≈ 623 ms, medido desde Linux) lo deja el firmware y hay que corregirlo en OpenCore.
-- Declara **4 sockets** en el DSDT (120 objetos `Processor`, SCK0–SCK3) aunque la MADT solo tiene 16 LAPIC habilitados. No hace falta flashear nada: OpenCore entrega la ACPI corregida.
+- El DSDT declara **4 sockets** (120 objetos `Processor`, SCK0–SCK3) aunque la MADT solo tiene 16 LAPIC habilitados. No hace falta flashear nada: OpenCore entrega la ACPI corregida.
 
 ## Respaldo de la BIOS
 
 ```bash
 sudo flashrom -p internal -c MX25L6405D -r bios.bin   # leer dos veces y comparar sha256
 ```
+
 Las regiones descriptor, ME y BIOS están en lectura/escritura. **No** escribas sin un programador externo (CH341A + pinza SOIC-8) a mano.
