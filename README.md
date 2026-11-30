@@ -11,7 +11,7 @@ This branch is just an index: **each macOS version has its own branch** with the
 | Rama / Branch | macOS | Estado / Status |
 |---|---|---|
 | [**`sonoma`**](https://github.com/exo273/x79-opencore-efi/tree/sonoma) | 14.8.9 (Darwin 23) | ✅ Instalado, 16 hilos, USB, SSH, aceleración Metal 2 (OCLP), turbo del CPU (SSDT-PM) / Installed, 16 threads, USB, SSH, Metal 2 acceleration (OCLP), CPU turbo (SSDT-PM) |
-| [**`tahoe`**](https://github.com/exo273/x79-opencore-efi/tree/tahoe) | 26.7.3 (25G342, Darwin 25) | ✅ Instalado y arrancado: 16 hilos, Metal 2, SSDT-PM; primer arranque sin aceleración por SSH / Installed and booted: 16 threads, Metal 2, SSDT-PM; first unaccelerated boot managed via SSH |
+| [**`tahoe`**](https://github.com/exo273/x79-opencore-efi/tree/tahoe) | 26.7.3 (25G342, Darwin 25) | ✅ Instalado y arrancado: 16 hilos, Metal 2, SSDT-PM; SATA II con `CtlnaAHCIPort` + ALPM desactivado, RAIDZ1 de OpenZFS / Installed and booted: 16 threads, Metal 2, SSDT-PM; SATA II via `CtlnaAHCIPort` + ALPM disabled, OpenZFS RAIDZ1 |
 
 ## Hardware
 
@@ -22,6 +22,7 @@ This branch is just an index: **each macOS version has its own branch** with the
 | RAM | 32 GB DDR3 ECC |
 | GPU | Sapphire Nitro+ RX 580 8 GB (Polaris) |
 | Disco / Disk | Samsung PM9A1 NVMe (dual boot con / with Linux) |
+| HDD | 4× 1 TB SATA (Toshiba MQ01ABD100, 2× WD10PURZ, WD10JPVX) |
 
 ## ¿Por qué es difícil? / Why is it hard?
 
