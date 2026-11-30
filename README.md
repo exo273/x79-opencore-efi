@@ -33,6 +33,7 @@ Sonoma 14.8.9 (sonoma branch) ──►  upgrade with all cores to 26.7.3 (25G34
 | ✅ | SSDT-PM: ~3,21 GHz con 1 hilo, ~2,76 GHz con 8 | SSDT-PM: ~3.21 GHz single-thread, ~2.76 GHz on 8 threads |
 | ✅ | Tahoe arranca desde el PM9A1 sin USB con OpenCore 1.0.8 RELEASE, 16 hilos y Metal 2 | Tahoe boots from the PM9A1 without USB with OpenCore 1.0.8 RELEASE, 16 threads and Metal 2 |
 | ✅ | Selector GoldenGate con iconos; el menú de texto anterior se debía a las imágenes de fuente `.png` ausentes | GoldenGate picker with icons; the earlier text menu was caused by missing font `.png` images |
+| ✅ | SATA II sin timeouts: `CtlnaAHCIPort` para X79 `1d02` + **ALPM desactivado en BIOS**; RAIDZ1 de OpenZFS con 3 HDD ([detalle](docs/es/06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible)) | SATA II without timeouts: `CtlnaAHCIPort` for X79 `1d02` + **ALPM disabled in the BIOS**; OpenZFS RAIDZ1 on 3 HDDs ([details](docs/en/06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid)) |
 
 ## Documentación / Documentation
 
@@ -63,6 +64,7 @@ La `config.plist` publicada tiene serial/MLB/UUID/ROM anonimizados: genera los t
 
 - **miramwh** — ruta a Tahoe, parches non-monotonic (Darwin 21–24 y Tahoe 25.6.0), IOPCIFamily, parches OCLP de Tahoe, entradas `Kernel > Block` de AMD usadas durante la preparación y el parche Polaris `manual.amd.polaris.patch.26V2.py`: [**MacHackvery**](https://github.com/miramwhr-create/MacHackvery) ([guía de Tahoe](https://github.com/miramwhr-create/MacHackvery/blob/main/docsmiramwh26), [scripts](https://github.com/miramwhr-create/MacHackvery/releases/tag/EVERYONE)).
   *Tahoe route, non-monotonic patches (Darwin 21–24 and Tahoe 25.6.0), IOPCIFamily, Tahoe OCLP patches, AMD `Kernel > Block` entries used during preparation and the Polaris patch.*
+- **Dortania** — `CtlnaAHCIPort.kext` original ([guía](https://dortania.github.io/OpenCore-Install-Guide/extras/big-sur/#known-issues)); le añadí solo la personalidad para `1d02`. / Original `CtlnaAHCIPort.kext`; I only added the `1d02` personality.
 - **esctech** — ACPI y mapa USB de la misma placa / ACPI & USB map for the same board ([Machinist-X79-S7-Hackintosh](https://github.com/theesctechh/Machinist-X79-S7-Hackintosh)).
 - **Acidanthera** (OpenCore, Lilu, VirtualSMC, WhateverGreen, AppleALC, RestrictEvents, CryptexFixup…), **Dortania** (guías, OCLP, [KdkSupportPkg](https://github.com/dortania/KdkSupportPkg), [PatcherSupportPkg](https://github.com/dortania/PatcherSupportPkg)), **RattletraPM** (VoodooTSCSync), **Piker-Alpha** (ssdtPRGen).
 

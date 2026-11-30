@@ -11,6 +11,7 @@
 | 3 | Todo el sistema lento (escribir, abrir apps, cargar iconos) | ✅ Dos causas: `UpdateBrainService` ([3](#3-lentitud-general-updatebrainservice)) y CPU clavado a 1,2 GHz ([5](#5-cpu-clavado-a-12-ghz-sin-turbo)) |
 | 4 | WindowServer ~60 % de CPU medido antes de corregir el turbo | ✅ Funciona bien; no repito la medición |
 | 5 | CPU clavado a ~1,2 GHz incluso con carga (sin turbo) | ✅ Resuelto: `SSDT-PM` propio para el E5-2650 v2 |
+| 6 | Discos en SATA II con timeouts; AppleRAID/ZFS fallan (Tahoe) | ✅ Resuelto: `CtlnaAHCIPort` para `1d02` + ALPM desactivado en BIOS ([6](#6-discos-sata-ii-timeouts-y-raid-imposible)) |
 
 ## 1. RX 580 con Metal 2
 
@@ -125,3 +126,44 @@ Tools/iasl/iasl -p SSDT-PM-2650v2.aml ~/Library/ssdtPRGen/ssdt.dsl
 - El fuente está en [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). Dejé `esc-SSDT-PLUG.aml` fuera de la EFI.
 
 > **Con otro CPU hay que regenerarlo.** No sirve el `SSDT-PM.aml` de esctech: está hecho para un E5-1650 v2 (lo dice su cabecera, `target processor: E5-1650 v2`).
+
+## 6. Discos SATA II: timeouts y RAID imposible
+
+**Síntoma.** El HDD en el puerto SATA III (`CHN1`) funcionaba bien, pero los tres de los puertos SATA II fallaban al crear un AppleRAID u OpenZFS. `diskutil eraseDisk` terminaba con `-69825: Wiping volume data to prevent future accidental probing failed`. Desde CachyOS los discos estaban sanos, y SMART decía *Verified*.
+
+**Qué vi en el registro del kernel.** `IOAHCIBlockStorage` repetía `CommandTimeout`, `NormalCompletion … 0xe0030004`, `SetUltraDMAMode::2565: exiting with failure: 0xE0030004`, COMRESET y `RequestCallback … 0xE00002CA` en `PRT2`–`PRT4`. El timeout con `LBA = 0x0`, `Block Count = 0x0` y `fis[0]=0xAAEF8027` es un ATA **SET FEATURES** (activar lectura anticipada), no una escritura en el sector 0; por eso descarté la idea de que macOS no pudiera escribir los primeros o últimos sectores.
+
+**Causa.** Tahoe no tiene una personalidad AHCI para el X79/C602 (`pci8086,1d02`) y usa la genérica `AppleAHCI`. Además, la BIOS tenía activado **Aggressive Link Power Management** en SATA.
+
+| Prueba (una cosa por arranque, desde el USB) | Resultado |
+|---|---|
+| `CtlnaAHCIPort` original de Dortania | Arranca, pero no se asocia: sigue `AppleAHCIPort` |
+| Personalidad propia `CtlnaAHCI` | **No arranca** |
+| Copia de `Intel7SeriesAHCI` con `IONameMatch = pci8086,1d02` | Arranca; `CtlnaIntelPchSeriesAHCI` toma `CHN1` y `PRT2`–`PRT4`, pero siguen los timeouts |
+| Lo anterior + **ALPM desactivado en BIOS** | `AHCI Port ALPM = False` en los 4 puertos, 0 errores AHCI al arrancar y `eraseDisk` del WD10PURZ en `PRT2` termina rápido y sin errores |
+
+**Arreglo.**
+1. BIOS: SATA en AHCI y **Aggressive Link Power Management = Disabled**.
+2. EFI: `CtlnaAHCIPort.kext` 341.0.2 de la [guía de Dortania](https://dortania.github.io/OpenCore-Install-Guide/extras/big-sur/#known-issues) con **una sola** personalidad añadida, `X79C602AHCI`. Las demás quedan intactas:
+
+```xml
+<key>X79C602AHCI</key>
+<dict>
+  <key>CFBundleIdentifier</key><string>com.apple.driver.CtlnaAHCIPort</string>
+  <key>IOClass</key><string>CtlnaIntelPchSeriesAHCI</string>
+  <key>IONameMatch</key><array><string>pci8086,1d02</string></array>
+  <key>IOProbeScore</key><integer>2000</integer>
+  <key>IOProviderClass</key><string>IOPCIDevice</string>
+</dict>
+```
+
+En `Kernel > Add` va con `MinKernel = 25.0.0` y `MaxKernel = 25.99.99`, así que **Sonoma no lo carga**. Después de probarlo desde el USB lo copié a la ESP del PM9A1 y Tahoe arrancó sin USB. Para comprobarlo:
+
+```bash
+kextstat | grep -E 'CtlnaAHCIPort|AppleAHCIPort'   # deben salir los dos
+ioreg -p IOService -w0 -c CtlnaIntelPchSeriesAHCIPort | grep CtlnaIntelPchSeriesAHCIPort
+```
+
+**El RAID.** Con el arreglo armé un RAID 10 de OpenZFS 2.4.1 (`Aphelion`), pero el WD10JPVX de `PRT4` quedó `REMOVED` y el pool en `DEGRADED`, con errores `RequestCallback` en ese puerto. Ese enlace negociaba a 3 Gbit/s como los demás, así que forzar todo a SATA II en BIOS no explicaba el fallo. Destruí el pool (estaba vacío) y lo rehíce como **RAIDZ1** con el Toshiba MQ01ABD100 y los dos WD10PURZ, sin el WD10JPVX: `ONLINE`, 0 errores de lectura, escritura y checksum, ~1,75 TB disponibles, `ashift=12`, `lz4`.
+
+> Pendiente: una prueba de escritura y lectura larga en el RAIDZ1, un `zpool scrub`, comprobarlo tras reiniciar y averiguar si el problema de `PRT4` es el disco, el cable o el puerto.

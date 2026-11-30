@@ -41,6 +41,7 @@ ACPI patches: HPET `_CRS`→`XCRS`, TMR/PIC/RTC IRQ (the classic Dortania set), 
 | AppleIntelCPUPowerManagement(+Client) | 222.0.0 | Ivy Bridge power management (OCLP) |
 | VoodooTSCSync | 1.x | Kernel-side TSC sync |
 | USBPorts-esc | 1.0 | USB map EH01/EH02 (from esctech, `model` = MacPro7,1) |
+| CtlnaAHCIPort | 341.0.2 | **Tahoe only** (Darwin 25). X79/C602 SATA `pci8086,1d02` with one added personality ([see](06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid)) |
 
 ## Kernel patches (from miramwh)
 
@@ -84,7 +85,7 @@ The Tahoe config is the Sonoma one that works for me plus the following, taken f
 - His ACPI, USB map (`USBMapTahoe`, `USBInjectAll`) and board-specific kexts (PS2, `AHCIPortInjector`…): this board uses esctech's ACPI and `USBPorts-esc`. `AppleUSBEHCI` still ships in 26.7.3.
 - VoodooTSCSync 1.5.0: I kept 1.1, which already works here.
 
-Kexts are the same as on Sonoma. WhateverGreen doesn't load on Tahoe (`MaxKernel` 24.99.99).
+Kexts are the same as on Sonoma, plus `CtlnaAHCIPort` (Darwin 25 only). WhateverGreen doesn't load on Tahoe (`MaxKernel` 24.99.99).
 
 ## Relevant quirks
 

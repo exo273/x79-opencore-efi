@@ -17,6 +17,10 @@
 - [x] Arranqué Tahoe desde el USB con la variante OpenCore 1.0.8 RELEASE y los boot-args sin `-v`.
 - [x] GoldenGate con iconos tras añadir `Font_1x.png` y `Font_2x.png`; Tahoe arrancó sin USB desde la ESP del PM9A1 con OpenCore 1.0.8 RELEASE ([detalles](07-postinstalacion.md)).
 - [x] Publiqué la EFI 1.0.8 RELEASE anonimizada en la rama `tahoe` sin sustituir el cargador de CachyOS en el PM9A1.
+- [x] SATA II en Tahoe: `CtlnaAHCIPort` para `1d02` + ALPM desactivado; arranca sin USB ([detalles](06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible)).
+- [x] RAIDZ1 de OpenZFS con 3 HDD (`ONLINE`), sin el WD10JPVX.
+- [ ] RAIDZ1: escritura/lectura larga, `zpool scrub` y comprobación tras reiniciar.
+- [ ] Averiguar si el fallo de `PRT4` es el WD10JPVX, el cable o el puerto.
 - [ ] Comprobar estabilidad en uso prolongado; contarle el resultado a miramwh.
 
 ## Pendiente de Sonoma que sigue valiendo

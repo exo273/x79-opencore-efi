@@ -11,6 +11,7 @@
 | 3 | Whole system slow (typing, opening apps, loading icons) | ✅ Two causes: `UpdateBrainService` ([3](#3-general-slowness-updatebrainservice)) and CPU stuck at 1.2 GHz ([5](#5-cpu-stuck-at-12-ghz-no-turbo)) |
 | 4 | WindowServer ~60 % CPU measured before fixing turbo | ✅ It works fine; I'm not repeating the measurement |
 | 5 | CPU stuck at ~1.2 GHz even under load (no turbo) | ✅ Fixed: my own `SSDT-PM` for the E5-2650 v2 |
+| 6 | SATA II disks time out; AppleRAID/ZFS fail (Tahoe) | ✅ Fixed: `CtlnaAHCIPort` for `1d02` + ALPM disabled in the BIOS ([6](#6-sata-ii-disks-timeouts-and-no-raid)) |
 
 ## 1. RX 580 on Metal 2
 
@@ -125,3 +126,44 @@ Tools/iasl/iasl -p SSDT-PM-2650v2.aml ~/Library/ssdtPRGen/ssdt.dsl
 - Source: [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). I dropped `esc-SSDT-PLUG.aml` from the EFI.
 
 > **With a different CPU you must regenerate it.** esctech's `SSDT-PM.aml` doesn't fit: it's built for an E5-1650 v2 (its header says `target processor: E5-1650 v2`).
+
+## 6. SATA II disks: timeouts and no RAID
+
+**Symptom.** The HDD on the SATA III port (`CHN1`) worked fine, but the three on the SATA II ports failed while creating an AppleRAID or OpenZFS set. `diskutil eraseDisk` ended with `-69825: Wiping volume data to prevent future accidental probing failed`. From CachyOS the disks were healthy, and SMART said *Verified*.
+
+**What the kernel log showed.** `IOAHCIBlockStorage` kept logging `CommandTimeout`, `NormalCompletion … 0xe0030004`, `SetUltraDMAMode::2565: exiting with failure: 0xE0030004`, COMRESETs and `RequestCallback … 0xE00002CA` on `PRT2`–`PRT4`. The timeout with `LBA = 0x0`, `Block Count = 0x0` and `fis[0]=0xAAEF8027` is an ATA **SET FEATURES** (enable read look-ahead), not a write to sector 0, so I dropped the idea that macOS couldn't write the first or last sectors.
+
+**Cause.** Tahoe has no AHCI personality for X79/C602 (`pci8086,1d02`) and falls back to the generic `AppleAHCI`. On top of that, the BIOS had SATA **Aggressive Link Power Management** enabled.
+
+| Test (one change per boot, from the USB) | Result |
+|---|---|
+| Stock Dortania `CtlnaAHCIPort` | Boots, but doesn't bind: `AppleAHCIPort` stays |
+| My own `CtlnaAHCI` personality | **Doesn't boot** |
+| Copy of `Intel7SeriesAHCI` with `IONameMatch = pci8086,1d02` | Boots; `CtlnaIntelPchSeriesAHCI` takes `CHN1` and `PRT2`–`PRT4`, but the timeouts remain |
+| Same + **ALPM disabled in the BIOS** | `AHCI Port ALPM = False` on all 4 ports, 0 AHCI errors at boot, and `eraseDisk` of the WD10PURZ on `PRT2` finishes quickly with no errors |
+
+**Fix.**
+1. BIOS: SATA in AHCI and **Aggressive Link Power Management = Disabled**.
+2. EFI: `CtlnaAHCIPort.kext` 341.0.2 from [Dortania's guide](https://dortania.github.io/OpenCore-Install-Guide/extras/big-sur/#known-issues) with **one** added personality, `X79C602AHCI`; the rest are untouched:
+
+```xml
+<key>X79C602AHCI</key>
+<dict>
+  <key>CFBundleIdentifier</key><string>com.apple.driver.CtlnaAHCIPort</string>
+  <key>IOClass</key><string>CtlnaIntelPchSeriesAHCI</string>
+  <key>IONameMatch</key><array><string>pci8086,1d02</string></array>
+  <key>IOProbeScore</key><integer>2000</integer>
+  <key>IOProviderClass</key><string>IOPCIDevice</string>
+</dict>
+```
+
+In `Kernel > Add` it has `MinKernel = 25.0.0` and `MaxKernel = 25.99.99`, so **Sonoma doesn't load it**. After testing it from the USB I copied it to the PM9A1 ESP and Tahoe booted without the USB. To check:
+
+```bash
+kextstat | grep -E 'CtlnaAHCIPort|AppleAHCIPort'   # both should be listed
+ioreg -p IOService -w0 -c CtlnaIntelPchSeriesAHCIPort | grep CtlnaIntelPchSeriesAHCIPort
+```
+
+**The RAID.** With the fix I built an OpenZFS 2.4.1 RAID 10 (`Aphelion`), but the WD10JPVX on `PRT4` went `REMOVED` and the pool `DEGRADED`, with `RequestCallback` errors on that port. That link negotiated 3 Gbit/s like the others, so forcing everything to SATA II in the BIOS didn't explain it. I destroyed the (empty) pool and rebuilt it as **RAIDZ1** with the Toshiba MQ01ABD100 and both WD10PURZ, leaving the WD10JPVX out: `ONLINE`, 0 read, write and checksum errors, ~1.75 TB available, `ashift=12`, `lz4`.
+
+> Still to do: a long write/read test on the RAIDZ1, a `zpool scrub`, a check after reboot, and finding out whether the `PRT4` problem is the disk, the cable or the port.

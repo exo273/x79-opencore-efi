@@ -11,6 +11,7 @@
 | RAM | 32 GB DDR3 ECC | |
 | GPU | Sapphire Nitro+ RX 580 8 GB (Polaris, `1002:67df`, subsystem `1da2:e366`) | `PciRoot(0x0)/Pci(0x2,0x0)/Pci(0x0,0x0)` |
 | NVMe | Samsung PM9A1 256 GB | p1 ESP 2G · p2 Linux 130G · p3 macOS 106.5G |
+| HDD | Toshiba MQ01ABD100, 2× WD10PURZ, WD10JPVX (1 TB) | X79/C602 SATA controller `8086:1d02`; 3 Gbit/s link |
 | LAN | Realtek RTL8111H | |
 | USB | 2× EHCI (`00:1a.0`, `00:1d.0`), each behind an internal hub | No native xHCI |
 | BIOS chip | Macronix MX25L64xx, 8 MiB | Readable and writable from Linux with `flashrom -p internal -c MX25L6405D` |
@@ -25,6 +26,8 @@
 | VT-d | Disabled | (plus `DisableIoMapper`) |
 | Hyper-Threading / Active Cores | Enabled / All | macOS boots on all 16 threads; do **not** limit cores |
 | Secure Boot | Disabled | |
+| SATA Mode | AHCI | |
+| **Aggressive Link Power Management** (SATA) | **Disabled** | When enabled, the disks on the SATA II ports timed out on Tahoe ([see](06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid)) |
 
 ## What the BIOS does **not** have
 
