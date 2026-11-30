@@ -25,6 +25,7 @@
 | VT-d | Disabled | (plus `DisableIoMapper`) |
 | Hyper-Threading / Active Cores | Enabled / All | macOS boots on all 16 threads; do **not** limit cores |
 | Secure Boot | Disabled | |
+| **Aggressive Link Power Management** (SATA) | **Disabled** | I disabled it later, on Tahoe: when enabled, the disks on the SATA II ports timed out ([`tahoe` branch](https://github.com/exo273/x79-opencore-efi/blob/tahoe/docs/en/06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid)). Not tested on Sonoma |
 
 ## What the BIOS does **not** have
 

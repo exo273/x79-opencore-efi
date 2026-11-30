@@ -25,6 +25,7 @@
 | VT-d | Disabled | (además `DisableIoMapper`) |
 | Hyper-Threading / Active Cores | Enabled / All | macOS arranca con los 16 hilos; **no** limitar núcleos |
 | Secure Boot | Disabled | |
+| **Aggressive Link Power Management** (SATA) | **Disabled** | Lo desactivé más tarde, en Tahoe: activado, los discos de los puertos SATA II daban timeouts ([rama `tahoe`](https://github.com/exo273/x79-opencore-efi/blob/tahoe/docs/es/06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible)). En Sonoma no lo probé |
 
 ## Lo que la BIOS **no** tiene
 

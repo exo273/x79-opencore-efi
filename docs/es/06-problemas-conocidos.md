@@ -9,6 +9,7 @@
 | 3 | Todo el sistema lento (escribir, abrir apps, cargar iconos) | ✅ Dos causas: `UpdateBrainService` ([3](#3-lentitud-general-updatebrainservice)) y CPU clavado a 1,2 GHz ([5](#5-cpu-clavado-a-12-ghz-sin-turbo)) |
 | 4 | WindowServer ~60 % de CPU con el escritorio casi sin uso | 🔍 Volver a medir con el CPU a velocidad completa |
 | 5 | CPU clavado a ~1,2 GHz incluso con carga (sin turbo) | ✅ Resuelto: `SSDT-PM` propio para el E5-2650 v2 |
+| 6 | Discos en SATA II con timeouts | ✅ Resuelto en Tahoe; sin probar en Sonoma ([6](#6-discos-sata-ii-resuelto-en-tahoe)) |
 
 ## 1. RX 580 con Metal 2
 
@@ -125,3 +126,9 @@ Tools/iasl/iasl -p SSDT-PM-2650v2.aml ~/Library/ssdtPRGen/ssdt.dsl
 - El fuente está en [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). `esc-SSDT-PLUG.aml` quedó fuera de la EFI.
 
 > **Con otro CPU hay que regenerarlo.** No sirve el `SSDT-PM.aml` de esctech: está hecho para un E5-1650 v2 (lo dice su cabecera, `target processor: E5-1650 v2`).
+
+## 6. Discos SATA II (resuelto en Tahoe)
+
+En Tahoe los HDD de los puertos SATA II daban timeouts de `IOAHCIBlockStorage` y no podía crear un RAID. Lo resolví con **Aggressive Link Power Management desactivado en la BIOS** y `CtlnaAHCIPort.kext` con una personalidad para el SATA X79/C602 (`pci8086,1d02`), limitado a Darwin 25. Todo está en la [rama `tahoe`](https://github.com/exo273/x79-opencore-efi/blob/tahoe/docs/es/06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible).
+
+**En Sonoma no lo probé**, y esta EFI no incluye ese kext.

@@ -10,5 +10,6 @@
 - [ ] Try `CpuTSCSync` (Yaming 1.5.3, esctech's) instead of VoodooTSCSync.
 - [ ] Check that the `SSDT-PM` C3/C6 idle states work (idle power and temperature).
 - [ ] Full USB map (USBToolBox); check audio/Ethernet.
+- [ ] Test the SATA II disks on Sonoma with ALPM disabled (Tahoe also needed `CtlnaAHCIPort`).
 - [ ] Move the EFI to the PM9A1 ESP.
 - [ ] **Tahoe 26 (25G241)** per miramwh: matching KDK (KdkSupportPkg), his 6 non-monotonic patches for 25.6.0, then the AVX2 patch.

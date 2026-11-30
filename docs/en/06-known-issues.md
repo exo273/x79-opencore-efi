@@ -9,6 +9,7 @@
 | 3 | Whole system slow (typing, opening apps, loading icons) | ✅ Two causes: `UpdateBrainService` ([3](#3-general-slowness-updatebrainservice)) and CPU stuck at 1.2 GHz ([5](#5-cpu-stuck-at-12-ghz-no-turbo)) |
 | 4 | WindowServer ~60 % CPU on an almost idle desktop | 🔍 Re-measure with the CPU at full speed |
 | 5 | CPU stuck at ~1.2 GHz even under load (no turbo) | ✅ Fixed: our own `SSDT-PM` for the E5-2650 v2 |
+| 6 | SATA II disks time out | ✅ Fixed on Tahoe; untested on Sonoma ([6](#6-sata-ii-disks-fixed-on-tahoe)) |
 
 ## 1. RX 580 on Metal 2
 
@@ -125,3 +126,9 @@ Tools/iasl/iasl -p SSDT-PM-2650v2.aml ~/Library/ssdtPRGen/ssdt.dsl
 - Source: [`EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl`](../../EFI/OC/ACPI/src/SSDT-PM-E5-2650v2.dsl). `esc-SSDT-PLUG.aml` was removed from the EFI.
 
 > **With a different CPU you must regenerate it.** esctech's `SSDT-PM.aml` doesn't fit: it's built for an E5-1650 v2 (its header says `target processor: E5-1650 v2`).
+
+## 6. SATA II disks (fixed on Tahoe)
+
+On Tahoe the HDDs on the SATA II ports hit `IOAHCIBlockStorage` timeouts and I couldn't create a RAID. I fixed it with **Aggressive Link Power Management disabled in the BIOS** plus `CtlnaAHCIPort.kext` with a personality for the X79/C602 SATA controller (`pci8086,1d02`), limited to Darwin 25. Details are on the [`tahoe` branch](https://github.com/exo273/x79-opencore-efi/blob/tahoe/docs/en/06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid).
+
+**I didn't test it on Sonoma**, and this EFI doesn't include that kext.
