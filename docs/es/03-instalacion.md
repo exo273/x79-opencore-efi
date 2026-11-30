@@ -83,7 +83,7 @@ Tras ejecutar el parche, arranqué CachyOS, quité `-amd_no_dgpu_accel` de la EF
 
 | Situación | Qué hacer |
 |---|---|
-| No arranca después del parche | Mira primero el log de OpenCore y la salida guardada del parche. Si el cambio fue quitar el flag, restaura temporalmente `-amd_no_dgpu_accel` desde CachyOS. No ejecutes `bless --last-sealed-snapshot` a ciegas: identifica y valida antes el snapshot que se restauraría. |
+| No arranca después del parche | Mira primero el log de OpenCore y la salida guardada del parche. Si el cambio fue quitar el flag, restaura temporalmente `-amd_no_dgpu_accel` (en mi caso lo hacía desde CachyOS; sin Linux, desde el USB OPENCORE). No ejecutes `bless --last-sealed-snapshot` a ciegas: identifica y valida antes el snapshot que se restauraría. |
 | Panic `Non-monotonic time` | Revisa en `opencore-*.txt` que se aplicaron los 6 parches `Tahoe 25.6.0 non-monotonic` (deben decir `success`) y que la versión es 25G342 |
 | Quieres volver a Sonoma | En esta instalación no hice respaldo completo de Sonoma; la EFI respaldada no restaura macOS |
 

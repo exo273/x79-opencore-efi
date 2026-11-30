@@ -1,4 +1,4 @@
-# 7. Post-install: OpenCore 1.0.8 RELEASE and booting from the PM9A1
+# 7. Post-install: OpenCore 1.0.8, the whole PM9A1 and iCloud
 
 [Español](../es/07-postinstalacion.md) · [Index](../../README.md)
 
@@ -12,21 +12,53 @@ I set `PickerMode=External`, `ShowPicker=true`, a 10-second timeout and `HideAux
 
 The first 1.0.8 boot reached Tahoe but showed the **numbered text menu**. I had copied `Font_1x.bin` and `Font_2x.bin` but missed `Font_1x.png` and `Font_2x.png`. I added those official images and checked their hashes. On the next boot **GoldenGate appeared with icons**. The published EFI includes all four font files.
 
-## Keeping CachyOS and removing the USB
+## Tahoe on the whole PM9A1, no CachyOS
 
-The PM9A1 ESP already held **systemd-boot**, CachyOS entries and its `EFI/BOOT/BOOTX64.EFI`. I confirmed that file matched `EFI/systemd/systemd-bootx64.efi`. Before making changes I saved the 22 existing ESP files, including Linux boot images, to the USB under `respaldos/PM9A1-ESP-pre-OpenCore-20261128-235200/` and verified a SHA-256 manifest.
+At first I kept CachyOS on the PM9A1 and added a `macOS Tahoe (OpenCore)` entry to its systemd-boot, without touching its `EFI/BOOT/BOOTX64.EFI`. Once Tahoe was stable, I decided to give the whole disk to macOS.
 
-I copied the active OpenCore files into **`EFI/OC/`** on the ESP, leaving `EFI/BOOT/BOOTX64.EFI`, `EFI/systemd/`, `loader/loader.conf` and the Linux entries untouched. I added `loader/entries/macos-tahoe.conf`:
+**The problem.** CachyOS (130 GiB) sat **before** the APFS container (106.5 GiB), and `diskutil apfs resizeContainer` only grows into space **after** it. Deleting Linux alone wouldn't help.
 
-```ini
-title macOS Tahoe (OpenCore)
-efi /EFI/OC/OpenCore.efi
+**What I did**, from the CachyOS live ISO (Ventoy), with the script [`docs/scripts/mover-apfs.sh`](../scripts/mover-apfs.sh):
+
+1. Identified the partitions by PARTUUID and checked the model, the sectors and that nothing on the NVMe was mounted. I ran it first without `--ejecutar`, which only checks.
+2. Saved the GPT, the ESP and a `zstd` image of the APFS to the `Aphelion` RAIDZ1 (imported in Linux), and verified the image with SHA-256.
+3. Copied the APFS sector by sector to the start of the Linux space. It fits whole (106.5 < 130 GiB) and doesn't overlap the original. I verified the copy with SHA-256.
+4. Rewrote the GPT with `sgdisk`: deleted Linux and the old APFS and created a single APFS partition at the start **with the same PARTUUID**, so nothing changed for OpenCore or macOS.
+
+Tahoe booted from the copy. Then I grew the container:
+
+```bash
+sudo diskutil apfs resizeContainer disk2 0
 ```
 
-I compared the copied binaries, private config and resources with the USB, ran the matching 1.0.8 `ocvalidate` with no issues, checked `plutil -lint` and `diskutil verifyVolume`, then unmounted the ESP and USB before rebooting. Without the USB, I selected macOS Tahoe from the disk and confirmed `opencore-version=REL-108-2026-09-27`, 16 threads, RX 580 8 GB and Metal 2.
+It ended at 253.9 GB; `diskutil verifyVolume` found no problems. I reinstalled nothing: the Polaris patch, settings and data are unchanged.
 
-**Do not copy this repository's entire `EFI/` folder over the PM9A1 ESP:** its `BOOTx64.efi` belongs to OpenCore and would replace CachyOS's fallback. For this dual-boot arrangement, keep the Linux fallback and integrate **only `EFI/OC/`** with the systemd-boot entry. I did not add `OpenLinuxBoot.efi` and do not claim OpenCanopy boots CachyOS directly.
+## OpenCore directly, no systemd-boot
+
+With Linux gone, I replaced `EFI/BOOT/BOOTX64.EFI` (it was systemd-boot 262.2) with **OpenCore 1.0.8**'s `BOOTx64.efi`, and removed `EFI/systemd`, `EFI/Linux`, `loader/` and the CachyOS kernels. The ESP now holds `EFI/APPLE`, `EFI/BOOT` and `EFI/OC` (13 MB). I backed up the whole ESP first and verified the backup with SHA-256.
+
+In the config I changed `LauncherOption` from `Disabled` to `Full`: OpenCore creates its own firmware boot entry and keeps it first. `BOOTX64.EFI` remains as a fallback path if the firmware loses it.
+
+The picker also showed a **"NO NAME"** entry: the ESP itself, because of that `BOOTX64.EFI`. I hid it with `EFI/BOOT/.contentVisibility` containing only `Disabled` (no newline), the mechanism OpenCore documents. Now the picker shows only `macOS`; Recovery and the rest are still behind Space.
+
+## iCloud and iServices
+
+I checked what iCloud, iMessage and FaceTime need on a Mac without T2:
+
+| Requirement | Status |
+|---|---|
+| `MacPro7,1` SMBIOS with my own serial, MLB and UUID | ✅ The `system-id` OpenCore provides matches the config |
+| `ROM` = `en0` MAC | ✅ Same in NVRAM |
+| `MLB` in NVRAM | ✅ Same as the config |
+| Native NVRAM | ✅ |
+| `en0` built-in | ❌ → ✅ with `built-in` |
+
+The Realtek RTL8111H showed `IOBuiltin = No`. I got its path from `ioreg` (`PCI0` → `PEX4@1C,4` → `ethernet@0`) and added `built-in = 01` at `PciRoot(0x0)/Pci(0x1C,0x4)/Pci(0x0,0x0)`. After a reboot, `en0` showed `IOBuiltin = Yes` and `IOPrimaryInterface = Yes`, and I signed in to iCloud from Settings.
+
+**No T2 emulation.** A `MacPro7,1` without T2 works with iCloud. Enabling `SecureBootModel`/`ApECID` isn't compatible with this system: the Polaris patch breaks the volume seal and SIP is partly disabled.
+
+> Still to do: test iMessage and FaceTime with a real message and call.
 
 ## Backups and limits
 
-I kept the older 1.0.7 DEBUG EFI on the USB under `respaldos/EFI-OC107-FUNCIONA-pre108-20261128-231829/`, plus a copy of the ESP from before adding OpenCore. If this configuration fails, I can boot CachyOS from the UEFI menu and restore the original ESP files without mixing 1.0.7 and 1.0.8 binaries. I have not tested that restoration. The OcBinaryData theme has no declared license in GitHub's API; I link and credit its source.
+I kept the older 1.0.7 DEBUG EFI on the USB under `respaldos/EFI-OC107-FUNCIONA-pre108-20261128-231829/`, plus a copy of the ESP from before adding OpenCore. There's no CachyOS on the PM9A1 anymore: if the ESP fails, I boot from the OPENCORE USB and restore the ESP from the backup I took before removing systemd-boot. I have not tested that restoration. The OcBinaryData theme has no declared license in GitHub's API; I link and credit its source.

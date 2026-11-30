@@ -16,7 +16,11 @@
 - [x] Medí la frecuencia del CPU (`SSDT-PM`) en Tahoe: ~3,21 GHz con 1 hilo, ~2,76 GHz con 8.
 - [x] Arranqué Tahoe desde el USB con la variante OpenCore 1.0.8 RELEASE y los boot-args sin `-v`.
 - [x] GoldenGate con iconos tras añadir `Font_1x.png` y `Font_2x.png`; Tahoe arrancó sin USB desde la ESP del PM9A1 con OpenCore 1.0.8 RELEASE ([detalles](07-postinstalacion.md)).
-- [x] Publiqué la EFI 1.0.8 RELEASE anonimizada en la rama `tahoe` sin sustituir el cargador de CachyOS en el PM9A1.
+- [x] Publiqué la EFI 1.0.8 RELEASE anonimizada en la rama `tahoe`.
+- [x] Moví el APFS al hueco de CachyOS y lo amplié a todo el PM9A1 sin reinstalar ([detalles](07-postinstalacion.md#tahoe-en-todo-el-pm9a1-sin-cachyos)).
+- [x] OpenCore arranca directo desde `BOOTX64.EFI`, sin systemd-boot; `LauncherOption = Full`; la ESP oculta con `.contentVisibility`.
+- [x] `en0` integrada (`built-in`) e iCloud con sesión iniciada; sin emulación T2.
+- [ ] Probar iMessage y FaceTime con un mensaje y una llamada reales.
 - [x] SATA II en Tahoe: `CtlnaAHCIPort` para `1d02` + ALPM desactivado; arranca sin USB ([detalles](06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible)).
 - [x] RAIDZ1 de OpenZFS con 3 HDD (`ONLINE`), sin el WD10JPVX.
 - [ ] RAIDZ1: escritura/lectura larga, `zpool scrub` y comprobación tras reiniciar.
@@ -28,4 +32,3 @@
 - [ ] Probar `CpuTSCSync` en lugar de VoodooTSCSync.
 - [ ] Comprobar los estados de reposo C3/C6 del `SSDT-PM`.
 - [ ] Mapa USB completo y revisar audio/Ethernet.
-- [x] Copié `EFI/OC/` a la ESP del PM9A1 y añadí la entrada de systemd-boot sin sustituir CachyOS. Arranqué Tahoe sin USB.

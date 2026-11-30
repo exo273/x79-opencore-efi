@@ -10,7 +10,7 @@
 | CPU | Xeon E5-2650 v2, 8C/16T, Ivy Bridge-EP | **No AVX2, no TSC_ADJUST.** TSC 2600 MHz, FSB 100 MHz |
 | RAM | 32 GB DDR3 ECC | |
 | GPU | Sapphire Nitro+ RX 580 8 GB (Polaris, `1002:67df`, subsystem `1da2:e366`) | `PciRoot(0x0)/Pci(0x2,0x0)/Pci(0x0,0x0)` |
-| NVMe | Samsung PM9A1 256 GB | p1 ESP 2G · p2 Linux 130G · p3 macOS 106.5G |
+| NVMe | Samsung PM9A1 256 GB | p1 ESP 2G · p2 macOS 236G (before: p2 Linux 130G · p3 macOS 106.5G) |
 | HDD | Toshiba MQ01ABD100, 2× WD10PURZ, WD10JPVX (1 TB) | X79/C602 SATA controller `8086:1d02`; 3 Gbit/s link |
 | LAN | Realtek RTL8111H | |
 | USB | 2× EHCI (`00:1a.0`, `00:1d.0`), each behind an internal hub | No native xHCI |

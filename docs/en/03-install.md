@@ -83,7 +83,7 @@ After running the patch I booted CachyOS, removed `-amd_no_dgpu_accel` from the 
 
 | Situation | What to do |
 |---|---|
-| Doesn't boot after the patch | Look at the OpenCore log and the saved patch output first. If removing the flag caused it, temporarily restore `-amd_no_dgpu_accel` from CachyOS. Do not run `bless --last-sealed-snapshot` blindly: identify and validate the snapshot before restoring it. |
+| Doesn't boot after the patch | Look at the OpenCore log and the saved patch output first. If removing the flag caused it, temporarily restore `-amd_no_dgpu_accel` (I did it from CachyOS; without Linux, from the OPENCORE USB). Do not run `bless --last-sealed-snapshot` blindly: identify and validate the snapshot before restoring it. |
 | `Non-monotonic time` panic | Check in `opencore-*.txt` that the 6 `Tahoe 25.6.0 non-monotonic` patches applied (`success`) and that the build is 25G342 |
 | You want Sonoma back | I didn't make a full Sonoma backup for this install; the backed-up EFI does not restore macOS |
 

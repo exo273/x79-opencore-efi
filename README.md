@@ -11,8 +11,8 @@ Captura de mi escritorio en Tahoe 26.7.3, con el número de serie y la IP tapado
 > **ES:** Esta EFI está hecha para *este* equipo. El `PlatformInfo` va vacío: genera tu propio serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`). La `config.plist` que publico es con la que **arranqué Tahoe ya con aceleración**: no lleva `-amd_no_dgpu_accel`, pero mantengo las 11 entradas `Kernel > Block` de AMD activadas porque OpenCore informó `Not Found` y la RX 580 cargó igual. Para la actualización inicial agrega el flag un rato; está en el [cap. 3](docs/es/03-instalacion.md#3-actualizar).
 > **EN:** This EFI targets *this* machine. `PlatformInfo` is blanked: generate your own serial/MLB/UUID/ROM (GenSMBIOS, `MacPro7,1`). The published `config.plist` is the one **I booted accelerated Tahoe with**: it has no `-amd_no_dgpu_accel`, but keeps the 11 enabled AMD `Kernel > Block` entries because OpenCore reported `Not Found` and the RX 580 loaded anyway. Add the flag temporarily for the initial upgrade; see [ch. 3](docs/en/03-install.md#3-upgrade).
 
-> **ES:** Publico OpenCore **1.0.8 RELEASE** con GoldenGate y sin `-v`. Probé el arranque de Tahoe 26.7.3 desde la ESP del PM9A1 **sin USB**. En ese disco mantuve el `EFI/BOOT/BOOTX64.EFI` de CachyOS/systemd-boot, copié solo `EFI/OC/` y añadí `loader/entries/macos-tahoe.conf`. **No sustituyas la ESP de Linux por la carpeta `EFI/` de este repo**; ver [postinstalación](docs/es/07-postinstalacion.md).
-> **EN:** I publish OpenCore **1.0.8 RELEASE** with GoldenGate and no `-v`. I booted Tahoe 26.7.3 from the PM9A1 ESP **without the USB**. I kept CachyOS/systemd-boot's `EFI/BOOT/BOOTX64.EFI` on that disk, copied only `EFI/OC/`, and added `loader/entries/macos-tahoe.conf`. **Do not overwrite the Linux ESP with this repo's `EFI/` folder**; see [post-install](docs/en/07-post-install.md).
+> **ES:** Publico OpenCore **1.0.8 RELEASE** con GoldenGate y sin `-v`. Tahoe 26.7.3 ocupa ahora **todo el PM9A1**: moví el contenedor APFS al hueco de CachyOS sin reinstalar ni repetir el parche Polaris, y la ESP arranca **OpenCore directamente**, sin systemd-boot. Ver [postinstalación](docs/es/07-postinstalacion.md).
+> **EN:** I publish OpenCore **1.0.8 RELEASE** with GoldenGate and no `-v`. Tahoe 26.7.3 now uses **the whole PM9A1**: I moved the APFS container into CachyOS's space without reinstalling or redoing the Polaris patch, and the ESP boots **OpenCore directly**, without systemd-boot. See [post-install](docs/en/07-post-install.md).
 
 ## Ruta / Route
 
@@ -33,6 +33,8 @@ Sonoma 14.8.9 (sonoma branch) ──►  upgrade with all cores to 26.7.3 (25G34
 | ✅ | SSDT-PM: ~3,21 GHz con 1 hilo, ~2,76 GHz con 8 | SSDT-PM: ~3.21 GHz single-thread, ~2.76 GHz on 8 threads |
 | ✅ | Tahoe arranca desde el PM9A1 sin USB con OpenCore 1.0.8 RELEASE, 16 hilos y Metal 2 | Tahoe boots from the PM9A1 without USB with OpenCore 1.0.8 RELEASE, 16 threads and Metal 2 |
 | ✅ | Selector GoldenGate con iconos; el menú de texto anterior se debía a las imágenes de fuente `.png` ausentes | GoldenGate picker with icons; the earlier text menu was caused by missing font `.png` images |
+| ✅ | Tahoe usa todo el PM9A1 (APFS movido sin reinstalar); OpenCore arranca directo, sin systemd-boot | Tahoe uses the whole PM9A1 (APFS moved without reinstalling); OpenCore boots directly, no systemd-boot |
+| ✅ | iCloud con sesión iniciada: Ethernet `en0` como integrada (`built-in`), sin emulación T2 | iCloud signed in: Ethernet `en0` as built-in, no T2 emulation |
 | ✅ | SATA II sin timeouts: `CtlnaAHCIPort` para X79 `1d02` + **ALPM desactivado en BIOS**; RAIDZ1 de OpenZFS con 3 HDD ([detalle](docs/es/06-problemas-conocidos.md#6-discos-sata-ii-timeouts-y-raid-imposible)) | SATA II without timeouts: `CtlnaAHCIPort` for X79 `1d02` + **ALPM disabled in the BIOS**; OpenZFS RAIDZ1 on 3 HDDs ([details](docs/en/06-known-issues.md#6-sata-ii-disks-timeouts-and-no-raid)) |
 
 ## Documentación / Documentation
@@ -52,13 +54,13 @@ Script: [`docs/scripts/nonmonotomic-tahoe.sh`](docs/scripts/nonmonotomic-tahoe.s
 ## Estructura / Layout
 
 ```
-EFI/                     OpenCore 1.0.8 RELEASE (config SMBIOS anonimizada; no sobrescribir el BOOTX64.EFI de CachyOS)
-                         OpenCore 1.0.8 RELEASE (anonymized SMBIOS; do not overwrite CachyOS's BOOTX64.EFI)
+EFI/                     OpenCore 1.0.8 RELEASE (config SMBIOS anonimizada)
+                         OpenCore 1.0.8 RELEASE (anonymized SMBIOS)
 docs/es, docs/en         documentación / documentation
 docs/scripts             nonmonotomic-tahoe.sh
 ```
 
-La `config.plist` publicada tiene serial/MLB/UUID/ROM anonimizados: genera los tuyos antes de usarla. En el PM9A1 dejé mi config privada y el cargador de Linux intacto. / The published `config.plist` has anonymized serial/MLB/UUID/ROM: generate your own before using it. The PM9A1 retains my private config and its Linux bootloader.
+La `config.plist` publicada tiene serial/MLB/UUID/ROM anonimizados: genera los tuyos antes de usarla. En el PM9A1 uso la misma config con mi SMBIOS privado. / The published `config.plist` has anonymized serial/MLB/UUID/ROM: generate your own before using it. The PM9A1 runs the same config with my private SMBIOS.
 
 ## Créditos / Credits
 

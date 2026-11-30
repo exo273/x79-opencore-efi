@@ -2,11 +2,18 @@
 
 [English](../en/02-efi.md) · [Índice](../../README.md)
 
-OpenCore **1.0.8 RELEASE**. En el PM9A1 comprobé el arranque de Tahoe 26.7.3 sin USB, con GoldenGate, 16 hilos y RX 580 Metal 2. Validé la config con `ocvalidate` 1.0.8 sin avisos; serial, MLB, UUID y ROM van anonimizados en GitHub. La ESP interna conserva el cargador de CachyOS, diferente del `EFI/BOOT/BOOTx64.efi` de esta rama ([postinstalación](07-postinstalacion.md)).
+OpenCore **1.0.8 RELEASE**. En el PM9A1 comprobé el arranque de Tahoe 26.7.3 sin USB, con GoldenGate, 16 hilos y RX 580 Metal 2. Validé la config con `ocvalidate` 1.0.8 sin avisos; serial, MLB, UUID y ROM van anonimizados en GitHub. La ESP interna es ahora esta misma EFI, con mi SMBIOS ([postinstalación](07-postinstalacion.md)).
 
 ## SMBIOS
 
-`MacPro7,1`, `UpdateSMBIOSMode = Create`. **Serial, MLB, UUID y ROM van vacíos en el repo**: genera los tuyos con GenSMBIOS.
+`MacPro7,1`, `UpdateSMBIOSMode = Create`. **Serial, MLB, UUID y ROM van vacíos en el repo**: genera los tuyos con GenSMBIOS. Para iCloud/iMessage la `ROM` debe ser la MAC de `en0`.
+
+## DeviceProperties
+
+| Ruta | Propiedad | Por qué |
+|---|---|---|
+| `PciRoot(0x0)/Pci(0x1b,0x0)` | `layout-id = 0b000000` | Audio (AppleALC, layout 11) |
+| `PciRoot(0x0)/Pci(0x1C,0x4)/Pci(0x0,0x0)` | `built-in = 01` | Realtek RTL8111H como interfaz integrada; sin esto `en0` sale con `IOBuiltin = No` y iServices puede fallar ([ver](07-postinstalacion.md#icloud-e-iservices)) |
 
 ## ACPI (de esctech, misma placa)
 
@@ -92,6 +99,7 @@ Los kexts son los mismos que en Sonoma, más `CtlnaAHCIPort` (solo Darwin 25). W
 - **Booter:** `AvoidRuntimeDefrag`, `EnableSafeModeSlide`, `EnableWriteUnprotector`, `FixupAppleEfiImages`, `ProvideCustomSlide`, `SetupVirtualMap`.
 - **Kernel:** `AppleXcpmExtraMsrs`, `DisableIoMapper`, `DisableLinkeditJettison`, `PanicNoKextDump`, `PowerTimeoutKernelPanic`, `ProvideCurrentCpuInfo`, `SetApfsTrimTimeout = -1`.
 - **UEFI:** **`TscSyncTimeout = 500000`** (log: `OCCPU: Completed TSC sync with code - Success`), `IgnoreInvalidFlexRatio`, `ReleaseUsbOwnership`, `RequestBootVarRouting`, `EnableVectorAcceleration`.
+- **Arranque:** `LauncherOption = Full` (OpenCore crea y mantiene su entrada al frente del `BootOrder`; requiere `RequestBootVarRouting`), `HideAuxiliary = true`. `EFI/BOOT/.contentVisibility` (`Disabled`) oculta la propia ESP del selector.
 - **Seguridad:** `SecureBootModel = Disabled`, `Vault = Optional`, `csr-active-config = 03080000`.
 
 ## boot-args
